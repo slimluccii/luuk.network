@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"button">;
+
+const { class: className, type = "button", ...props } = Astro.props;
+---
+
+<button class:list={["pill-button", "glass", className]} type={type} {...props}>
+  <slot />
+</button>
+
+<style>
+  .pill-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-size-xs);
+    cursor: pointer;
+    border-radius: 999px;
+    padding: var(--spacing-size-xs) var(--spacing-size-m);
+    color: #fff;
+    font: inherit;
+    font-weight: 400;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      --glass-fill: color-mix(in oklch, var(--color-surface-control), #fff 8%);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+</style>

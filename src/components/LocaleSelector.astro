@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "~/components/Icon.astro";
+import PillButton from "~/components/PillButton.astro";
 import { t } from "~/i18n";
 
 type Props = HTMLAttributes<"div"> & {
@@ -19,11 +20,11 @@ const languageName = (locale: string) =>
 ---
 
 <div class:list={["locale-selector", className]} {...props}>
-  <button type="button" class="locale-selector__toggle glass" popovertarget={listId}>
+  <PillButton popovertarget={listId}>
     <span class="sr-only">{t("language")}:</span>
     <span lang={current}>{languageName(current)}</span>
     <Icon class="locale-selector__icon" name="chevron-down" />
-  </button>
+  </PillButton>
   <ul id={listId} class="locale-selector__list glass" role="list" popover>
     {
       locales.map(({ locale, path }) => (
@@ -44,23 +45,6 @@ const languageName = (locale: string) =>
 </div>
 
 <style>
-  .locale-selector__toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-size-xs);
-    cursor: pointer;
-    border-radius: 999px;
-    padding: var(--spacing-size-xs) var(--spacing-size-m);
-    color: #fff;
-    font: inherit;
-    font-weight: 400;
-
-    &:hover,
-    &:focus-visible {
-      --glass-fill: color-mix(in oklch, var(--color-surface-control), #fff 8%);
-    }
-  }
-
   .locale-selector__icon {
     font-size: 0.75em;
   }
