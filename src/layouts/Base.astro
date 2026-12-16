@@ -65,8 +65,8 @@ const menuItems = await getMenuItems(toLocale(locale));
     {/* Error pages have no translations and render in the default locale, which must not overwrite the cookie. */}
     {translations.length > 0 && <script src="./scripts/remember-locale.ts"></script>}
 
-    <Font cssVariable="--font-source-sans" preload={[{ style: "normal" }]} />
-    <Font cssVariable="--font-dash-casual" preload />
+    <Font cssVariable="--font-switzer" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--font-boska" preload={[{ style: "normal" }]} />
     <link rel="canonical" href={canonical} />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     {
