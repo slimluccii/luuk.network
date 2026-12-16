@@ -49,6 +49,13 @@ const MIN_MOTES = 6;
 const MAX_MOTES = 18;
 const MOTE_ALPHA = 0.09;
 
+// The scene's colors per theme. In the dark the dust is light: cool far away, white up close.
+// In the light theme it is what dust is in a sunlit room: dark, warm motes on the paper.
+const PALETTES = {
+  dark: { far: [190, 206, 236], near: [245, 245, 242], motes: [245, 240, 230] },
+  light: { far: [150, 138, 118], near: [84, 70, 50], motes: [120, 96, 56] },
+} as const;
+
 type Grain = {
   x: number;
   y: number;
@@ -433,6 +440,8 @@ export function startSpaceDust(
 
     renderer!.clear();
     // The element's lowest fifth is mostly faint edges, so the wall may start to show there.
+    const light = document.documentElement.dataset.theme === "light";
+    const palette = light ? PALETTES.light : PALETTES.dark;
     const box = wallClearOf?.getBoundingClientRect();
     wall?.draw(width, height, scrollY, {
       x: pointerLight.x,
@@ -440,10 +449,11 @@ export function startSpaceDust(
       on: pointerOn,
       radius: shortSide * 0.42,
       below: box ? box.bottom - box.height * 0.2 : -Infinity,
+      rubbing: light,
     });
     renderer!.draw([
-      { data: far, count: farCount, rgb: [190, 206, 236] },
-      { data: near, count: nearCount, rgb: [245, 245, 242] },
+      { data: far, count: farCount, rgb: palette.far },
+      { data: near, count: nearCount, rgb: palette.near },
     ]);
 
     if (front) {
@@ -479,7 +489,7 @@ export function startSpaceDust(
         motesData[o + 5] = 0;
       }
       front.clear();
-      front.draw([{ data: motesData, count, rgb: [245, 240, 230], soft: true }]);
+      front.draw([{ data: motesData, count, rgb: palette.motes, soft: true }]);
     }
 
     frame = requestAnimationFrame(step);

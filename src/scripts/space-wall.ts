@@ -10,8 +10,19 @@ import { WALL_STYLES, type WallStyle } from "./wall-ornaments";
 /** A section's carving, from where the section starts on the page (its heading, in page pixels). */
 export type WallPanel = { top: number; style: WallStyle };
 
-/** The light on the wall; the wall only shows below `below` (a screen y), fading in under it. */
-export type WallLight = { x: number; y: number; on: number; radius: number; below: number };
+/**
+ * The light on the wall; the wall only shows below `below` (a screen y), fading in under it.
+ * With `rubbing`, for the light theme, the pointer does not light the stone but rubs it onto the
+ * paper, like graphite over a carving.
+ */
+export type WallLight = {
+  x: number;
+  y: number;
+  on: number;
+  radius: number;
+  below: number;
+  rubbing: boolean;
+};
 
 // The light hangs this far in front of the wall, in CSS pixels.
 const LIGHT_HEIGHT = 150;
@@ -90,6 +101,7 @@ uniform vec3 uLight;
 uniform float uRadius;
 uniform float uOn;
 uniform float uBelow;
+uniform float uRubbing;
 ${NOISE}
 void main() {
   // Crumbling: the old carving breaks up in irregular chunks, the new one shows where it fell away,
@@ -109,6 +121,19 @@ void main() {
   vec3 l = toLight / d;
   float fall = 1.0 / (1.0 + (d * d) / (uRadius * uRadius));
   fall *= fall * uOn * smoothstep(uBelow, uBelow + 160.0, vPos.y);
+  if (uRubbing > 0.5) {
+    // Daylight has no lamp. The carving comes up as a rubbing where the pointer passes: the sides
+    // of a groove that face away and its depth take the graphite, the face of the wall stays paper,
+    // and a break shows as a dark line. What is left of the gold rubs off as ochre.
+    float side = clamp(-dot(nxy, normalize(l.xy + 0.0001)) * 2.2, 0.0, 1.0);
+    // Only the grooves count as depth: a broken patch is shallower and shows by its rim alone,
+    // or whole areas would turn grey under the text.
+    float depth = clamp((1.0 - t.a - 0.25) / 0.3, 0.0, 1.0);
+    float mark = clamp(side * 0.55 + depth * 0.6 + seam * 0.5, 0.0, 1.0) * fall * 0.6;
+    vec3 graphite = mix(vec3(0.17, 0.16, 0.19), vec3(0.50, 0.33, 0.05), t.b);
+    gl_FragColor = vec4(graphite * mark, mark);
+    return;
+  }
   float diffuse = max(dot(n, l), 0.0);
   float glint = pow(max(dot(n, normalize(l + vec3(0, 0, 1))), 0.0), 48.0);
   vec3 stone = vec3(0.070, 0.078, 0.095);
@@ -295,6 +320,7 @@ export function createWall(gl: WebGLRenderingContext) {
       gl.uniform1f(uniform(light, "uOn"), lamp.on);
       gl.uniform1f(uniform(light, "uMix"), mix);
       gl.uniform1f(uniform(light, "uBelow"), Math.max(-1e4, lamp.below));
+      gl.uniform1f(uniform(light, "uRubbing"), lamp.rubbing ? 1 : 0);
       gl.uniform4f(uniform(light, "uRect"), 0, 0, width, height);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, to);
