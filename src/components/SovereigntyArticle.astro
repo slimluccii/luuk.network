@@ -1,7 +1,7 @@
 ---
 import Base from "~/layouts/Base.astro";
 import EuropeMap from "~/components/EuropeMap.astro";
-import PageHeader from "~/components/PageHeader.astro";
+import PageHero from "~/components/PageHero.astro";
 import PageHeaderEyebrow from "~/components/PageHeaderEyebrow.astro";
 import Section from "~/components/Section.astro";
 import SectionContent from "~/components/SectionContent.astro";
@@ -66,11 +66,11 @@ const translations = [
   translations={translations}
 >
   <article class="sovereignty-article">
-    <PageHeader>
+    <PageHero>
       <PageHeaderEyebrow>{copy.eyebrow}</PageHeaderEyebrow>
       <h1 class="sovereignty-article__title">{copy.title}</h1>
       <p class="sovereignty-article__intro">{copy.intro}</p>
-    </PageHeader>
+    </PageHero>
 
     <EuropeMap class="sovereignty-article__map" labels role="img" aria-label={copy.mapLabel} />
 

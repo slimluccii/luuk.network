@@ -1,7 +1,7 @@
 ---
 import type { ComponentProps } from "astro/types";
 import Base from "~/layouts/Base.astro";
-import PageHeader from "~/components/PageHeader.astro";
+import PageHero from "~/components/PageHero.astro";
 import PageHeaderEyebrow from "~/components/PageHeaderEyebrow.astro";
 import { getLocale, t } from "~/i18n";
 
@@ -15,12 +15,13 @@ const seoMetaTags: NonNullable<ComponentProps<typeof Base>["seoMetaTags"]> = [
 ];
 ---
 
-<Base title={t("page_not_found")} seoMetaTags={seoMetaTags}>
+{/* The text follows the language of the requested URL, so the menu and footer must as well. */}
+<Base locale={getLocale()} title={t("page_not_found")} seoMetaTags={seoMetaTags}>
   <article class="error-state">
-    <PageHeader>
+    <PageHero>
       <PageHeaderEyebrow>404</PageHeaderEyebrow>
       <h1 class="error-state__title">{t("page_not_found")}</h1>
-    </PageHeader>
+    </PageHero>
     <div class="error-state__body">
       <p>{t("page_not_found_body")}</p>
       <p>
@@ -39,9 +40,6 @@ const seoMetaTags: NonNullable<ComponentProps<typeof Base>["seoMetaTags"]> = [
 
   .error-state__title {
     margin: 0;
-    font-weight: 400;
-    font-size: var(--typography-scale-heading);
-    font-family: var(--typography-typeface-body);
   }
 
   .error-state__body {
