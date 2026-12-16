@@ -57,26 +57,86 @@ const { pathname } = Astro.url;
 </ul>
 
 <style>
+  /* The same instrument as the scroll marker: a ruler down the side with a node per page, the
+     current one gold, crowned and glowing, and a pop on hover. */
   .nav-list {
+    --rail: 28px;
+
     display: flex;
+    position: relative;
     flex-direction: column;
     margin: 0;
     padding: 0;
     list-style: none;
     gap: var(--spacing-size-s);
-    padding-inline: var(--spacing-size-xs);
+    padding-inline: calc(var(--spacing-size-xs) + var(--rail)) var(--spacing-size-xs);
+
+    &::before {
+      position: absolute;
+      inset-block: calc(-1 * var(--spacing-size-s));
+      inset-inline-start: var(--spacing-size-xs);
+      inline-size: 12px;
+      background:
+        linear-gradient(var(--ruler), var(--ruler)) 0 0 / 1px 100% no-repeat,
+        repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 25px) 1px 0 / 8px 100%
+          no-repeat,
+        repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 5px) 1px 0 / 4px 100%
+          no-repeat;
+      content: "";
+      --ruler: rgb(245 245 242 / 0.18);
+    }
   }
 
   .nav-list__link {
     display: block;
+    position: relative;
     opacity: var(--opacity-muted);
     transition: var(--motion-feedback) ease;
-    text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration: none;
 
-    &:hover {
+    /* The node, on the ruler. */
+    &::before {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: calc(-1 * var(--rail));
+      translate: -3px -50%;
+      border: 1px solid rgb(245 245 242 / 0.25);
+      border-radius: 50%;
+      background: radial-gradient(rgb(245 245 242 / 0.3) 0 1px, var(--color-surface-canvas) 1.5px);
+      inline-size: 7px;
+      block-size: 7px;
+      content: "";
+    }
+
+    /* The crown of ticks around the current node. */
+    &::after {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: calc(-1 * var(--rail));
+      translate: -10.5px -50%;
+      opacity: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(var(--color-brand-highlight) 0 3deg, transparent 3deg 30deg);
+      inline-size: 22px;
+      block-size: 22px;
+      content: "";
+      mask: radial-gradient(transparent 6px, #000 6.5px 9px, transparent 9.5px);
+    }
+
+    &:hover,
+    &:focus-visible {
       opacity: 1;
-      text-decoration-color: currentColor;
+      color: var(--color-brand-highlight);
+
+      &::before {
+        border-color: rgb(255 214 140 / 0.7);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover::before {
+        animation: nav-list-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
     }
   }
 
@@ -85,6 +145,30 @@ const { pathname } = Astro.url;
     &[aria-current="true"] {
       opacity: 1;
       font-weight: 500;
+
+      &::before {
+        translate: -4.5px -50%;
+        box-shadow: 0 0 10px 1px rgb(255 214 140 / 0.35);
+        border-color: var(--color-brand-highlight);
+        background: radial-gradient(var(--color-brand-highlight) 0 1.5px, var(--color-surface-canvas) 2px);
+        inline-size: 10px;
+        block-size: 10px;
+      }
+
+      &::after {
+        opacity: 0.8;
+      }
+    }
+  }
+
+  @keyframes nav-list-pop {
+    40% {
+      box-shadow: 0 0 18px 4px rgb(255 214 140 / 0.6);
+      scale: 1.7;
+    }
+
+    70% {
+      scale: 0.9;
     }
   }
 
@@ -93,6 +177,7 @@ const { pathname } = Astro.url;
     flex-direction: column;
     gap: var(--spacing-size-xs);
     margin: 0;
+    margin-block-start: var(--spacing-size-xs);
     padding: 0;
     list-style: none;
   }
@@ -103,12 +188,11 @@ const { pathname } = Astro.url;
     opacity: var(--opacity-muted);
     transition: var(--motion-feedback) ease;
     font-size: var(--typography-scale-caption);
-    text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration: none;
 
     &:hover {
       opacity: 1;
-      text-decoration-color: currentColor;
+      color: var(--color-brand-highlight);
     }
 
     &[aria-current="page"] {
