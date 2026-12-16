@@ -99,6 +99,12 @@ const { items } = Astro.props;
     }
   }
 
+  .footer__about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-size-m);
+  }
+
   .footer__logo {
     block-size: 4.875rem;
 
@@ -121,6 +127,7 @@ const { items } = Astro.props;
     margin: 0 0 var(--spacing-size-s);
     font-weight: inherit;
     font-size: inherit;
+    line-height: inherit;
   }
 
   .footer__list {
@@ -170,6 +177,10 @@ const { items } = Astro.props;
 
     div {
       gap: 0.25em;
+    }
+
+    dt {
+      opacity: var(--opacity-muted);
     }
 
     dd {
