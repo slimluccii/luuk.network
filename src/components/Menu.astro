@@ -91,7 +91,7 @@ const { items, currentPageTitle } = Astro.props;
     if (event.key === "Escape" && isOpen()) close();
   });
 
-  const wide = matchMedia("(width > 1000px)");
+  const wide = matchMedia("(width > 800px)");
   wide.addEventListener("change", () => {
     if (wide.matches && isOpen()) close();
   });
@@ -159,7 +159,7 @@ const { items, currentPageTitle } = Astro.props;
       visibility 0s linear var(--motion-transition);
   }
 
-  @container (width <= 1000px) {
+  @container (width <= 800px) {
     .menu {
       gap: var(--spacing-size-l);
       border-inline-end: 1px solid var(--color-brand-neutral);
@@ -217,7 +217,7 @@ const { items, currentPageTitle } = Astro.props;
     }
   }
 
-  @container (width > 1000px) {
+  @container (width > 800px) {
     .menu {
       padding: var(--spacing-size-xs);
     }
