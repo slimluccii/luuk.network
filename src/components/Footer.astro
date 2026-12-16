@@ -89,28 +89,43 @@ const { items } = Astro.props;
 </footer>
 
 <script>
-  import { edgeLocation, formatBytes, measurePage } from "~/scripts/page-metrics";
+  import { edgeFromServerHeader, edgeLocation, formatBytes, measurePage } from "~/scripts/page-metrics";
 
   const bar = document.querySelector<HTMLElement>("[data-page-metrics]");
   const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
 
   if (bar && navigation) {
+    // Once the load event is over: the response has ended, so its size is known.
+    const afterLoad = (run: () => void) => {
+      if (document.readyState === "complete") setTimeout(run);
+      else addEventListener("load", () => setTimeout(run), { once: true });
+    };
     const fill = (key: string, value: string) => {
       const cell = bar.querySelector(`[data-metric="${key}"]`);
       if (cell) cell.textContent = value;
     };
 
-    // The edge location comes with the response headers, so it is known now; without it there is
-    // nothing to say, and its place stays hidden.
+    // Which edge server answered. Scripts cannot read the headers of the page's own response, so
+    // unless the host put it in Server-Timing, one HEAD request for this page asks again and reads
+    // the Server header. Its place shows a placeholder meanwhile and goes when nothing is known.
+    const edgeCell = bar.querySelector<HTMLElement>("[data-metric-edge]")!;
+    const showEdge = (edge: string | undefined) => {
+      edgeCell.hidden = !edge;
+      if (edge) fill("edge", edge);
+    };
     const edge = edgeLocation(navigation);
-    if (edge) {
-      bar.querySelector<HTMLElement>("[data-metric-edge]")!.hidden = false;
-      fill("edge", edge);
+    if (edge) showEdge(edge);
+    else {
+      edgeCell.hidden = false;
+      afterLoad(() =>
+        fetch(location.pathname, { method: "HEAD", cache: "no-store" })
+          .then((response) => showEdge(edgeFromServerHeader(response.headers.get("server"))))
+          .catch(() => showEdge(undefined)),
+      );
     }
     bar.setAttribute("aria-busy", "true");
     bar.hidden = false;
 
-    // After the load event, so the response has ended and its size is known.
     const show = () => {
       const metrics = measurePage(
         navigation,
@@ -129,8 +144,7 @@ const { items } = Astro.props;
       bar.removeAttribute("aria-busy");
     };
 
-    if (document.readyState === "complete") setTimeout(show);
-    else addEventListener("load", () => setTimeout(show), { once: true });
+    afterLoad(show);
   }
 </script>
 

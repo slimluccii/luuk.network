@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { edgeLocation, formatBytes, measurePage } from "./page-metrics";
+import { edgeFromServerHeader, edgeLocation, formatBytes, measurePage } from "./page-metrics";
 
 const navigation = { encodedBodySize: 20_000, fetchStart: 2, requestStart: 10, responseStart: 158 };
 
@@ -54,5 +54,17 @@ describe("formatBytes", () => {
     expect(formatBytes(999_949, "en")).toBe("999.9 kB");
     expect(formatBytes(1_000_000, "en")).toBe("1 MB");
     expect(formatBytes(2_540_000, "nl")).toBe("2,5 MB");
+  });
+});
+
+describe("edgeFromServerHeader", () => {
+  it("takes the PoP code out of Bunny's Server header", () => {
+    expect(edgeFromServerHeader("BunnyCDN-AMS1-1066")).toBe("AMS1");
+    expect(edgeFromServerHeader("BunnyCDN-de1-879")).toBe("DE1");
+  });
+
+  it("says nothing for another server, or none", () => {
+    expect(edgeFromServerHeader("nginx")).toBeUndefined();
+    expect(edgeFromServerHeader(null)).toBeUndefined();
   });
 });

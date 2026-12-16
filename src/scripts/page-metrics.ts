@@ -37,6 +37,14 @@ const isScript = (entry: ResourceEntry) =>
 const sum = (entries: ResourceEntry[]) =>
   entries.reduce((total, entry) => total + entry.encodedBodySize, 0);
 
+/**
+ * The edge location from Bunny's own `Server` response header, which has the form
+ * `BunnyCDN-{PoP code}-{server id}`. Returns the PoP code, or nothing for any other server.
+ */
+export function edgeFromServerHeader(server: string | null) {
+  return server?.match(/^BunnyCDN-([A-Za-z0-9]+)-/)?.[1]?.toUpperCase();
+}
+
 export function measurePage(navigation: NavigationEntry, resources: ResourceEntry[]): PageMetrics {
   // A page from the HTTP cache was never requested; the wait then counts from the fetch.
   const asked = navigation.requestStart || navigation.fetchStart;
