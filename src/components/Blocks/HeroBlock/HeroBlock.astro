@@ -102,8 +102,9 @@ const { block } = Astro.props;
     content: "";
     transform-origin: 62% 72%;
 
-    /* As the hero scrolls away the haze stretches out sideways and flattens, as if seen through a lens,
-       and drifts up a little. It is at rest where the page starts, halfway through the timeline. */
+    /* Further back than the dial, so it lags further behind the text (about two thirds, the dial about
+       half). As the hero scrolls away it also stretches out sideways and flattens, as if seen through a
+       lens. It is at rest where the page starts, halfway through the timeline. */
     @media (prefers-reduced-motion: no-preference) {
       @supports (animation-timeline: view()) {
         animation: hero-haze-morph linear both;
@@ -113,14 +114,17 @@ const { block } = Astro.props;
   }
 
   @keyframes hero-haze-morph {
-    0%,
+    0% {
+      transform: translateY(-60svh) scale(1, 1);
+    }
+
     50% {
-      transform: none;
+      transform: translateY(0) scale(1, 1);
     }
 
     100% {
       opacity: 0.5;
-      transform: translateY(-12svh) scale(1.8, 0.5);
+      transform: translateY(60svh) scale(1.8, 0.5);
     }
   }
 
