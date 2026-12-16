@@ -3,14 +3,11 @@ import type { ComponentProps } from "astro/types";
 import { getEntry } from "astro:content";
 import { Image } from "@datocms/astro";
 import type { FeaturedBlockFragment } from "~/generated/datocms";
-import type { IconName } from "~/generated/icon-sprite";
 import Section from "~/components/Section.astro";
 import SectionHeader from "~/components/SectionHeader.astro";
 import SectionTitle from "~/components/SectionTitle.astro";
-import SectionActions from "~/components/SectionActions.astro";
 import Carousel from "~/components/Carousel.astro";
 import CarouselItem from "~/components/CarouselItem.astro";
-import Button from "~/components/Button.astro";
 import { getLocale } from "~/i18n";
 
 type Props = {
@@ -36,19 +33,7 @@ const items = resolved
   .filter((entry) => entry !== undefined)
   .map((entry) => entry.data as ItemData);
 
-const titleId = `featured-${crypto.randomUUID()}`;
-const link = block.link;
-const linkPage = link?.page
-  ? await getEntry("pages", `${locale}/${link.page.id}`)
-  : undefined;
-const seeAll = linkPage
-  ? {
-      label: link?.label ?? "",
-      href: (linkPage.data as ItemData).path,
-      icon: link?.icon?.name,
-    }
-  : null;
----
+const titleId = `featured-${crypto.randomUUID()}`;---
 
 <Section>
   {
@@ -72,17 +57,4 @@ const seeAll = linkPage
     }
   </Carousel>
 
-  {
-    seeAll && (
-      <SectionActions>
-        <Button
-          as="a"
-          icon={seeAll.icon ? (seeAll.icon as IconName) : undefined}
-          href={seeAll.href}
-        >
-          {seeAll.label}
-        </Button>
-      </SectionActions>
-    )
-  }
 </Section>

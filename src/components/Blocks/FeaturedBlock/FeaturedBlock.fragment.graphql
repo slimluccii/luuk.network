@@ -11,15 +11,4 @@ fragment FeaturedBlock on FeaturedBlockRecord {
       id
     }
   }
-  link {
-    ... on LinkBlockRecord {
-      label
-      icon {
-        name
-      }
-      page {
-        id
-      }
-    }
-  }
 }
