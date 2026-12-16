@@ -73,7 +73,8 @@ const { class: className, ...props } = Astro.props;
     // a third of the screen, snapped to the nearest long tick and never sharing one with another section.
     const place = () => {
       const height = track.clientHeight;
-      const lastTick = Math.floor(height / LONG_TICK) * LONG_TICK;
+      // The last long tick stays free, so the end always has room after the last section and stays reachable.
+      const lastTick = (Math.floor(height / LONG_TICK) - 1) * LONG_TICK;
       let previous = -LONG_TICK;
       for (const entry of items) {
         const top = entry.heading.getBoundingClientRect().top + scrollY - innerHeight / 3;
@@ -111,7 +112,7 @@ const { class: className, ...props } = Astro.props;
       // but never out of order: the start before the first section, the end after the last.
       const margin = LONG_TICK / track.clientHeight;
       touchEnd("start", progress <= Math.min(margin, items[0].at - margin / 2));
-      touchEnd("end", progress >= Math.max(1 - margin, items[items.length - 1].at + margin / 2));
+      touchEnd("end", progress >= Math.min(0.995, Math.max(1 - margin, items[items.length - 1].at + margin / 2)));
       let reached = -1;
       items.forEach((entry, index) => {
         const passed = progress >= entry.at - 0.002;
