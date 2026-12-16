@@ -8,37 +8,35 @@ type Props = {
   title: string;
   description: string;
   cover?: ComponentProps<typeof Image>["data"];
-  meta?: string;
 };
 
-const { href, title, description, cover, meta } = Astro.props;
+const { href, title, description, cover } = Astro.props;
 ---
 
 <li class="carousel-item">
-  <LinkArea class="carousel-item__area">
-    {
-      cover && (
-        <Image
-          pictureClass="carousel-item__cover"
-          data={cover}
-          imgStyle={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            maxWidth: "none",
-          }}
-        />
-      )
-    }
+  <LinkArea class="carousel-item__area glass">
+    <div class="carousel-item__cover">
+      {
+        cover && (
+          <Image
+            data={cover}
+            sizes="280px"
+            imgStyle={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              maxWidth: "none",
+            }}
+          />
+        )
+      }
+    </div>
     <div class="carousel-item__body">
-      <hgroup class="carousel-item__header">
-        {meta && <p class="carousel-item__meta">{meta}</p>}
-        <h3 class="carousel-item__title">
-          <a class="carousel-item__link link-plain" href={href}>
-            {title}
-          </a>
-        </h3>
-      </hgroup>
+      <h3 class="carousel-item__title">
+        <a class="carousel-item__link link-plain" href={href}>
+          {title}
+        </a>
+      </h3>
       <p class="carousel-item__description">{description}</p>
     </div>
   </LinkArea>
@@ -46,33 +44,47 @@ const { href, title, description, cover, meta } = Astro.props;
 
 <style>
   .carousel-item {
-    flex: 0 0 92%;
-    max-inline-size: 22rem;
-    scroll-snap-align: center;
+    flex: 0 0 17.5rem;
+    max-inline-size: calc(100cqi - 2 * var(--spacing-size-l));
+    scroll-snap-align: start;
+    scroll-margin-inline-start: var(--spacing-size-l);
+  }
+
+  .carousel-item__area {
+    --glass-fill: var(--color-surface-card);
+    --glass-depth: inset 0 -6px 16px rgb(0 0 0 / 0.25);
+    --glass-drop: 4px 4px 4px rgb(0 0 0 / 0.2);
+
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--spacing-size-m);
+    block-size: 100%;
+    overflow: hidden;
   }
 
   .carousel-item__cover {
-    display: block;
     aspect-ratio: 16 / 9;
-    inline-size: 100%;
-    block-size: auto;
-    object-fit: cover;
+
+    :global(picture) {
+      display: block;
+      block-size: 100%;
+    }
   }
 
   .carousel-item__body {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-size-xs);
-    border: 1px solid var(--color-surface-raised);
-    background-color: var(--color-surface-raised);
+    gap: var(--spacing-size-s);
     padding: var(--spacing-size-m);
   }
 
-  .carousel-item__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-size-xxs);
+  .carousel-item__title {
     margin: 0;
+    font-weight: 400;
+    font-size: var(--typography-scale-body);
+    font-family: var(--typography-typeface-body);
+    line-height: 0.9;
+    letter-spacing: 0;
   }
 
   .carousel-item__link {
@@ -81,24 +93,16 @@ const { href, title, description, cover, meta } = Astro.props;
 
   .carousel-item__area:hover .carousel-item__link,
   .carousel-item__link:focus-visible {
-    color: var(--color-brand-highlight);
     text-decoration-line: underline;
-  }
-
-  .carousel-item__meta {
-    opacity: var(--opacity-muted);
-    margin: 0;
-    font-size: var(--typography-scale-caption);
-  }
-
-  .carousel-item__title {
-    margin: 0;
   }
 
   .carousel-item__description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
+    opacity: var(--opacity-muted);
     margin: 0;
+    font-size: var(--typography-scale-caption);
+    line-height: 1.6;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     min-block-size: 3lh;

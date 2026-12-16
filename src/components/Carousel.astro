@@ -14,7 +14,6 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
   aria-roledescription={t("carousel")}
   {...attrs}
   class:list={["carousel-wrapper", className]}
-  data-go-to={t("carousel_go_to")}
 >
   <div class="carousel__viewport">
     <ul class="carousel" id={scrollerId}>
@@ -32,7 +31,7 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     >
       {t("carousel_previous")}
     </Button>
-    <div class="carousel__markers"></div>
+    <p class="carousel__status" aria-live="polite" aria-atomic="true"></p>
     <Button
       type="button"
       variant="transparent"
@@ -52,7 +51,7 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
   class CarouselScroller extends HTMLElement {
     private scroller!: HTMLElement;
     private items: HTMLElement[] = [];
-    private markers: HTMLButtonElement[] = [];
+    private status!: HTMLElement;
     private controls!: HTMLElement;
     private previous!: HTMLButtonElement;
     private next!: HTMLButtonElement;
@@ -61,28 +60,18 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     connectedCallback() {
       const scroller = this.querySelector<HTMLElement>(".carousel");
       const controls = this.querySelector<HTMLElement>(".carousel__controls");
-      const markers = this.querySelector<HTMLElement>(".carousel__markers");
+      const status = this.querySelector<HTMLElement>(".carousel__status");
       const previous = this.querySelector<HTMLButtonElement>("[data-carousel-previous]");
       const next = this.querySelector<HTMLButtonElement>("[data-carousel-next]");
-      if (!scroller || !controls || !markers || !previous || !next) return;
+      if (!scroller || !controls || !status || !previous || !next) return;
 
       this.scroller = scroller;
       this.controls = controls;
+      this.status = status;
       this.previous = previous;
       this.next = next;
       this.items = [...scroller.children].filter((child) => child instanceof HTMLElement);
 
-      const label = this.dataset.goTo ?? "";
-      this.markers = this.items.map((_, index) => {
-        const marker = document.createElement("button");
-        marker.type = "button";
-        marker.className = "carousel__marker";
-        marker.setAttribute("aria-label", label.replace("{index}", String(index + 1)));
-        marker.setAttribute("aria-controls", scroller.id);
-        marker.addEventListener("click", () => this.scrollToItem(index));
-        markers.append(marker);
-        return marker;
-      });
 
       // aria-disabled instead of disabled, so a focused button keeps focus at either end.
       previous.addEventListener("click", () => {
@@ -100,16 +89,19 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       this.resizeObserver.disconnect();
     }
 
-    private itemCenter(item: HTMLElement) {
-      const { left, width } = item.getBoundingClientRect();
-      return left - this.scroller.getBoundingClientRect().left + this.scroller.scrollLeft + width / 2;
+    // Cards snap to the start edge, so an item's position is where its start lines up with it.
+    private itemStart(item: HTMLElement) {
+      const padding = parseFloat(getComputedStyle(this.scroller).scrollPaddingInlineStart) || 0;
+      return item.getBoundingClientRect().left - this.scroller.getBoundingClientRect().left + this.scroller.scrollLeft - padding;
     }
 
     private currentIndex() {
-      const center = this.scroller.scrollLeft + this.scroller.clientWidth / 2;
+      const { scrollLeft, scrollWidth, clientWidth } = this.scroller;
+      // The last cards can't reach the start edge, so the end of the track counts as the last card.
+      if (scrollLeft >= scrollWidth - clientWidth - 1) return this.items.length - 1;
       let nearest = 0;
       this.items.forEach((item, index) => {
-        if (Math.abs(this.itemCenter(item) - center) < Math.abs(this.itemCenter(this.items[nearest]) - center)) {
+        if (Math.abs(this.itemStart(item) - scrollLeft) < Math.abs(this.itemStart(this.items[nearest]) - scrollLeft)) {
           nearest = index;
         }
       });
@@ -120,7 +112,7 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       const item = this.items[Math.max(0, Math.min(index, this.items.length - 1))];
       if (!item) return;
       this.scroller.scrollTo({
-        left: this.itemCenter(item) - this.scroller.clientWidth / 2,
+        left: this.itemStart(item),
         behavior: reducedMotion.matches ? "auto" : "smooth",
       });
     }
@@ -131,10 +123,10 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       this.previous.setAttribute("aria-disabled", String(scrollLeft <= 1));
       this.next.setAttribute("aria-disabled", String(scrollLeft >= scrollWidth - clientWidth - 1));
 
-      const current = this.currentIndex();
-      this.markers.forEach((marker, index) => {
-        marker.setAttribute("aria-current", String(index === current));
-      });
+      // "01 / 03", as in the design.
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const text = `${pad(this.currentIndex() + 1)} / ${pad(this.items.length)}`;
+      if (this.status.textContent !== text) this.status.textContent = text;
     }
   }
 
@@ -158,7 +150,9 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     gap: var(--spacing-size-m);
     container-type: scroll-state;
     margin: 0;
-    padding-inline: var(--spacing-size-l);
+    /* Room for the cards' drop shadow, which the scroll container would clip. */
+    padding: var(--spacing-size-s) var(--spacing-size-l);
+    scroll-padding-inline: var(--spacing-size-l);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     list-style-type: "";
@@ -182,12 +176,12 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
 
     &::before {
       inset-inline-start: 0;
-      background: linear-gradient(to right, var(--color-surface-base), transparent);
+      background: linear-gradient(to right, var(--color-surface-canvas), transparent);
     }
 
     &::after {
       inset-inline-end: 0;
-      background: linear-gradient(to left, var(--color-surface-base), transparent);
+      background: linear-gradient(to left, var(--color-surface-canvas), transparent);
     }
 
     @container scroll-state(scrollable: inline-start) {
@@ -208,7 +202,6 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     justify-content: center;
     align-items: center;
     gap: var(--spacing-size-xs);
-    margin-block-start: var(--spacing-size-s);
     padding-inline: var(--spacing-size-l);
 
     &[hidden] {
@@ -216,44 +209,19 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     }
   }
 
-  .carousel__markers {
-    display: flex;
-    flex-wrap: wrap;
+  .carousel__status {
+    margin: 0;
+    min-inline-size: 7ch;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
-  .carousel__markers :global(.carousel__marker) {
-    display: grid;
-    place-items: center;
-    cursor: pointer;
+  .carousel__controls :global(.button) {
     border: 0;
     background: none;
-    padding: 0;
-    inline-size: 24px;
-    block-size: 24px;
-    color: inherit;
-
-    &::before {
-      opacity: 0.4;
-      transition: opacity var(--motion-feedback) ease;
-      border-radius: 50%;
-      background-color: currentColor;
-      inline-size: 0.5rem;
-      block-size: 0.5rem;
-      content: "";
-    }
-
-    &:hover::before {
-      opacity: 0.75;
-    }
-
-    &[aria-current="true"]::before {
-      opacity: 1;
-    }
-
-    &:focus-visible {
-      outline: 2px dashed currentColor;
-      outline-offset: -2px;
-    }
+    padding: var(--spacing-size-xs);
+    font-size: 1.5em;
   }
 
   .carousel__controls :global(.button[aria-disabled="true"]) {

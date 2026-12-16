@@ -11,7 +11,7 @@ import SectionActions from "~/components/SectionActions.astro";
 import Carousel from "~/components/Carousel.astro";
 import CarouselItem from "~/components/CarouselItem.astro";
 import Button from "~/components/Button.astro";
-import { d, getLocale, t } from "~/i18n";
+import { getLocale } from "~/i18n";
 
 type Props = {
   block: FeaturedBlockFragment;
@@ -20,16 +20,12 @@ type Props = {
 const { block } = Astro.props;
 
 const locale = getLocale();
-const dateFormat: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 
 type ItemData = {
   path: string;
   slug: string;
   title?: string | null;
   description?: string | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  _firstPublishedAt?: string | null;
   cover?: { responsiveImage?: ComponentProps<typeof Image>["data"] | null } | null;
 };
 
@@ -71,13 +67,6 @@ const seeAll = linkPage
           title={data.title ?? data.slug}
           description={data.description ?? ""}
           cover={data.cover?.responsiveImage ?? undefined}
-          meta={
-            data.startDate
-              ? `${d(data.startDate, dateFormat)} – ${data.endDate ? d(data.endDate, dateFormat) : t("present")}`
-              : data._firstPublishedAt
-                ? d(data._firstPublishedAt, { day: "numeric", month: "long", year: "numeric" })
-                : undefined
-          }
         />
       ))
     }
