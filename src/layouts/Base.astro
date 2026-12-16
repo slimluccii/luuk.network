@@ -262,7 +262,9 @@ const menuItems = await getMenuItems(toLocale(locale));
     flex-direction: column;
     grid-area: stack;
     gap: var(--spacing-size-xl);
-    overflow: hidden;
+    /* Without this, wide content such as the carousel track stretches the column instead of scrolling
+       inside it. Not overflow: hidden, which would also clip the hero dial. */
+    min-inline-size: 0;
   }
 
   main > :global(article) {
