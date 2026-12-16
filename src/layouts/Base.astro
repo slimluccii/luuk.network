@@ -112,7 +112,8 @@ const menuItems = await getMenuItems(toLocale(locale));
       <div class="content">
         {/* Sticky, so jumping here keeps the vertical scroll position. */}
         <span id="page" class="page-anchor"></span>
-        <div class="content__layout">
+        {/* #intro: the top of every page, where the scroll marker's first point leads. */}
+        <div id="intro" class="content__layout">
           <header class="header">
             {translations.length > 0 && <LocaleSelector current={locale} translations={translations} />}
             <MotionToggle />

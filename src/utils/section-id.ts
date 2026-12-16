@@ -14,7 +14,8 @@ export function slugify(text: string) {
  * like `#my-work` keep working across builds.
  */
 export function sectionId(locals: App.Locals, title: string | null | undefined) {
-  locals.sectionIds ??= new Set();
+  // Starts with the ids the layout already uses, so a section titled "Intro" cannot clash with them.
+  locals.sectionIds ??= new Set(["intro", "main", "navigation", "page", "footer"]);
   const base = slugify(title ?? "") || "section";
   let id = base;
   for (let n = 2; locals.sectionIds.has(id); n++) id = `${base}-${n}`;
