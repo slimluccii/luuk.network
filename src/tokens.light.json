@@ -21,7 +21,7 @@
     },
     "Surface": {
       "Canvas": { "$type": "color", "$value": "#F3EEE3" },
-      "Control": { "$type": "color", "$value": "#E4DCCB" },
+      "Control": { "$type": "color", "$value": "#FFFCF5" },
       "Card": { "$type": "color", "$value": "#FBF8F1" }
     }
   }
