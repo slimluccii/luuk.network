@@ -1,8 +1,4 @@
----
-import Border from "~/components/Border.astro";
----
-
-<Border class="hero">
+<div class="hero">
   <div class="hero__visual">
     <slot name="cover" />
   </div>
@@ -16,7 +12,7 @@ import Border from "~/components/Border.astro";
       <slot />
     </div>
   </div>
-</Border>
+</div>
 
 <style>
   .hero__visual {
