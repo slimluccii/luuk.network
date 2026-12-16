@@ -6,7 +6,7 @@ type Props = HTMLAttributes<"header">;
 const { class: className, ...props } = Astro.props;
 ---
 
-{/* The top of a page that has no hero of its own: its title, low in a tall opening, on a ruler. */}
+{/* The top of a page that has no hero of its own: its title, low in an opening, on a hairline. */}
 <header {...props} class:list={["page-hero", className]}>
   <slot />
 </header>
@@ -21,29 +21,22 @@ const { class: className, ...props } = Astro.props;
     justify-content: flex-end;
     gap: var(--spacing-size-xs);
     /* Tall enough to open the page, and always clear of the header's controls and the back link. */
-    min-block-size: 45svh;
+    min-block-size: 30svh;
     padding: calc(var(--header-block-size) + var(--spacing-size-xl)) var(--spacing-size-l)
       calc(var(--spacing-size-l) + 12px);
 
-    /* The scroll marker's ruler, lying down under the title and fading out to the right. */
+    /* A hairline under the title, fading out to the right. Plain, not a ruler: the page already has
+       the nav's and the scroll marker's. */
     &::after {
       position: absolute;
-      inset-block-end: 0;
+      inset-block-end: 11px;
       inset-inline: var(--spacing-size-l);
-      block-size: 12px;
-      background:
-        linear-gradient(var(--ruler), var(--ruler)) 0 0 / 100% 1px no-repeat,
-        repeating-linear-gradient(to right, var(--ruler) 0 1px, transparent 1px 50px) 0 1px / 100% 9px
-          no-repeat,
-        repeating-linear-gradient(to right, var(--ruler) 0 1px, transparent 1px 25px) 0 1px / 100% 6px
-          no-repeat,
-        repeating-linear-gradient(to right, var(--ruler) 0 1px, transparent 1px 5px) 0 1px / 100% 3px
-          no-repeat;
+      block-size: 1px;
+      background: linear-gradient(to right, var(--ruler), transparent 70%);
       content: "";
-      mask-image: linear-gradient(to right, #000 40%, transparent);
     }
 
-    /* A node where the ruler starts, like the current point in the marker. */
+    /* A node where the line starts, like the current point in the marker. */
     &::before {
       position: absolute;
       inset-block-end: 12px;

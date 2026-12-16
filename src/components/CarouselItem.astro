@@ -2,7 +2,7 @@
 import type { ComponentProps } from "astro/types";
 import { Image } from "@datocms/astro";
 import LinkArea from "~/components/LinkArea.astro";
-import Icon from "~/components/Icon.astro";
+import CornerArrow from "~/components/CornerArrow.astro";
 
 type Props = {
   href: string;
@@ -17,9 +17,7 @@ const { href, title, description, cover } = Astro.props;
 <li class="carousel-item">
   <LinkArea class="carousel-item__area glass">
     {/* Shows the whole card opens; the link itself is the title. */}
-    <span class="carousel-item__open glass" aria-hidden="true">
-      <Icon name="arrow-right" />
-    </span>
+    <CornerArrow />
     <div class="carousel-item__cover">
       {
         cover && (
@@ -84,54 +82,6 @@ const { href, title, description, cover } = Astro.props;
     &:hover::after,
     &:focus-within::after {
       opacity: 1;
-    }
-  }
-
-  /* A small glass disc in the corner, readable on any cover; muted until the card is hovered. */
-  .carousel-item__open {
-    /* Dark enough to carry the icon on a white cover as well. */
-    --glass-fill: color-mix(in oklch, var(--color-surface-canvas) 65%, transparent);
-
-    --size: 1.75rem;
-
-    display: grid;
-    position: absolute;
-    z-index: 1;
-    /* Concentric with the card's corner: the inset plus the disc's radius equals the card's radius,
-       less the card's 1px border, which the inset is measured inside of. */
-    inset-block-start: calc(var(--spacing-size-m) - var(--size) / 2 - 1px);
-    inset-inline-end: calc(var(--spacing-size-m) - var(--size) / 2 - 1px);
-    place-items: center;
-    transition: color var(--motion-feedback) ease;
-    border-radius: 50%;
-    inline-size: var(--size);
-    block-size: var(--size);
-    color: color-mix(in srgb, currentColor 60%, transparent);
-    /* The icon is half the disc. */
-    font-size: calc(var(--size) / 2);
-    line-height: 1;
-  }
-
-  .carousel-item__area:is(:hover, :focus-within) .carousel-item__open {
-    --glass-edge: 0.25;
-
-    color: var(--color-brand-primary);
-
-    @media (prefers-reduced-motion: no-preference) {
-      :global(.icon) {
-        animation: carousel-item-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
-      }
-    }
-  }
-
-  /* The same pop as the scroll marker's nodes and the icons in buttons. */
-  @keyframes carousel-item-pop {
-    40% {
-      scale: 1.25;
-    }
-
-    70% {
-      scale: 0.95;
     }
   }
 

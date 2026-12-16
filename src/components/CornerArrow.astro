@@ -1,0 +1,62 @@
+---
+import Icon from "~/components/Icon.astro";
+---
+
+{
+  /* Marks a glass card as one link: a small disc with an arrow, seated in the card's top right
+     corner. Place it directly inside a <LinkArea> that is positioned and has a 1px border; it
+     turns gold and pops when that area is hovered or focused. Set --corner-radius on the area
+     when its corner is not the default. */
+}
+<span class="corner-arrow glass" aria-hidden="true">
+  <Icon name="arrow-right" />
+</span>
+
+<style>
+  .corner-arrow {
+    /* Dark enough to carry the icon on a white cover as well. */
+    --glass-fill: color-mix(in oklch, var(--color-surface-canvas) 65%, transparent);
+    --size: 1.75rem;
+    /* Concentric with the card's corner: the inset plus the disc's radius equals the card's radius,
+       less the card's 1px border, which the inset is measured inside of. */
+    --inset: calc(var(--corner-radius, var(--spacing-size-m)) - var(--size) / 2 - 1px);
+
+    display: grid;
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--inset);
+    inset-inline-end: var(--inset);
+    place-items: center;
+    transition: color var(--motion-feedback) ease;
+    border-radius: 50%;
+    inline-size: var(--size);
+    block-size: var(--size);
+    color: color-mix(in srgb, currentColor 60%, transparent);
+    /* The icon is half the disc. */
+    font-size: calc(var(--size) / 2);
+    line-height: 1;
+  }
+
+  :global(link-area:is(:hover, :focus-within)) > .corner-arrow {
+    --glass-edge: 0.25;
+
+    color: var(--color-brand-primary);
+
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.icon) {
+        animation: corner-arrow-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+    }
+  }
+
+  /* The same pop as the scroll marker's nodes and the icons in buttons. */
+  @keyframes corner-arrow-pop {
+    40% {
+      scale: 1.25;
+    }
+
+    70% {
+      scale: 0.95;
+    }
+  }
+</style>

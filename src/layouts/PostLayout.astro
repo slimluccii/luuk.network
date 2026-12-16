@@ -90,6 +90,11 @@ const dateFormat: Intl.DateTimeFormatOptions = {
 </Base>
 
 <style>
+  /* A post's header is tall by itself: back link, breadcrumb, title, date and tags. */
+  .post__header {
+    min-block-size: 0;
+  }
+
   .post__meta {
     display: flex;
     flex-wrap: wrap;
