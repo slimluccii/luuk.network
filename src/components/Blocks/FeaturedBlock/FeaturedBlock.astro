@@ -1,4 +1,5 @@
 ---
+import { sectionId } from "~/utils/section-id";
 import type { ComponentProps } from "astro/types";
 import { getEntry } from "astro:content";
 import { Image } from "@datocms/astro";
@@ -33,7 +34,7 @@ const items = resolved
   .filter((entry) => entry !== undefined)
   .map((entry) => entry.data as ItemData);
 
-const titleId = `featured-${crypto.randomUUID()}`;---
+const titleId = sectionId(Astro.locals, block.title);---
 
 <Section>
   {

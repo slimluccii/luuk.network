@@ -1,4 +1,5 @@
 ---
+import { sectionId } from "~/utils/section-id";
 import type { ContactFormBlockFragment } from "~/generated/datocms";
 import ContactForm from "~/components/ContactForm.astro";
 
@@ -7,7 +8,7 @@ type Props = {
 };
 
 const { block } = Astro.props;
-const titleId = `contact-form-${crypto.randomUUID()}`;
+const titleId = sectionId(Astro.locals, block.title);
 ---
 
 <section class="contact-form-block" aria-labelledby={titleId}>

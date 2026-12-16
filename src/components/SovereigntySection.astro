@@ -1,4 +1,5 @@
 ---
+import { sectionId } from "~/utils/section-id";
 import type { HTMLAttributes } from "astro/types";
 import EuropeMap from "~/components/EuropeMap.astro";
 import Section from "~/components/Section.astro";
@@ -22,7 +23,7 @@ const copy = {
   },
 }[getLocale()];
 
-const titleId = `sovereignty-${crypto.randomUUID()}`;
+const titleId = sectionId(Astro.locals, copy.title);
 ---
 
 <Section class:list={["sovereignty", className]} aria-labelledby={titleId} {...attrs}>

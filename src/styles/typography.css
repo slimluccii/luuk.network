@@ -24,6 +24,12 @@ h1 {
   line-height: 1;
 }
 
+/* A jump to a section lands its heading with a section's spacing above it, not against the top edge.
+   The scroll marker reads this same value to decide which section you are in. */
+main h2 {
+  scroll-margin-block-start: var(--spacing-size-xl);
+}
+
 h2 {
   font-size: var(--typography-scale-display);
   line-height: 0.9;
