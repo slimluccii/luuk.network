@@ -122,7 +122,7 @@ const { items } = Astro.props;
           .then(async (response) => {
             const code = edgeFromServerHeader(response.headers.get("server"));
             // The list of cities is only fetched once there is a code to look up.
-            showEdge(code && (await import("~/scripts/edge-city")).edgeCity(code));
+            showEdge(code && (await import("~/scripts/edge-city")).edgeCity(code, document.documentElement.lang));
           })
           .catch(() => showEdge(undefined)),
       );

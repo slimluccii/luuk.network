@@ -15,4 +15,11 @@ describe("edgeCity", () => {
   it("returns a code it does not know", () => {
     expect(edgeCity("XX9")).toBe("XX9");
   });
+
+  it("uses the Dutch name where Dutch has its own", () => {
+    expect(edgeCity("UK", "nl")).toBe("Londen");
+    expect(edgeCity("AT1", "nl-NL")).toBe("Wenen");
+    expect(edgeCity("DE1", "nl")).toBe("Frankfurt");
+    expect(edgeCity("UK", "en")).toBe("London");
+  });
 });
