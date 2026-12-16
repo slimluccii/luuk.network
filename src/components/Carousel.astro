@@ -146,7 +146,23 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     position: relative;
   }
 
+  /* Where there are more cards to scroll to, the cards blur and then fade into the void. Nothing
+     is painted over them: the mask lets whatever is behind show through, lit or not. */
+  @property --carousel-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --carousel-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
   .carousel {
+    --carousel-fade: var(--spacing-size-xl);
+
     display: flex;
     gap: var(--spacing-size-m);
     container-type: scroll-state;
@@ -157,31 +173,48 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     scroll-snap-type: x mandatory;
     list-style-type: "";
     scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--carousel-fade-start),
+      #000 calc(100% - var(--carousel-fade-end)),
+      transparent
+    );
+
+    /* The fades follow the scroll: none at an end, full width once there is more that way. Without
+       scroll timelines, or when everything fits, there is no fade. */
+    @supports (animation-timeline: scroll()) {
+      animation: carousel-edges linear both;
+      animation-timeline: scroll(self inline);
+    }
 
     &::-webkit-scrollbar {
       display: none;
     }
 
+    /* A blur in front of each edge, strongest at the edge, so the cards go out of focus first. */
     &::before,
     &::after {
       position: absolute;
-      inline-size: var(--spacing-size-l);
+      inline-size: var(--carousel-fade);
       z-index: 1;
       opacity: 0;
       transition: opacity ease var(--motion-transition);
       inset-block: 0;
       pointer-events: none;
       content: "";
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
     }
 
     &::before {
       inset-inline-start: 0;
-      background: linear-gradient(to right, var(--color-surface-canvas), transparent);
+      mask-image: linear-gradient(to right, #000, transparent);
     }
 
     &::after {
       inset-inline-end: 0;
-      background: linear-gradient(to left, var(--color-surface-canvas), transparent);
+      mask-image: linear-gradient(to left, #000, transparent);
     }
 
     @container scroll-state(scrollable: inline-start) {
@@ -194,6 +227,26 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       &::after {
         opacity: 1;
       }
+    }
+  }
+
+  @keyframes carousel-edges {
+    0% {
+      --carousel-fade-start: 0px;
+      --carousel-fade-end: var(--carousel-fade);
+    }
+
+    10% {
+      --carousel-fade-start: var(--carousel-fade);
+    }
+
+    90% {
+      --carousel-fade-end: var(--carousel-fade);
+    }
+
+    100% {
+      --carousel-fade-start: var(--carousel-fade);
+      --carousel-fade-end: 0px;
     }
   }
 
