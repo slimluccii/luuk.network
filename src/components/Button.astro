@@ -8,12 +8,15 @@ type Props<Tag extends "button" | "a" = "button"> = Polymorphic<{
   variant?: "primary" | "transparent";
   icon?: IconName;
   iconOnly?: boolean;
+  /** A pill, or a circle with `iconOnly`, instead of rounded corners. */
+  round?: boolean;
 }>;
 const {
   as: Tag = "button",
   variant,
   icon,
   iconOnly,
+  round,
   class: className,
   ...props
 } = Astro.props;
@@ -22,7 +25,7 @@ const {
 <Tag
   class:list={[
     "button",
-    { glass: variant !== "transparent", [`button--${variant}`]: variant, "button--icon-only": iconOnly },
+    { glass: variant !== "transparent", [`button--${variant}`]: variant, "button--icon-only": iconOnly, "button--round": round },
     className,
   ]}
   {...props}
@@ -44,7 +47,7 @@ const {
       background var(--motion-feedback),
       color var(--motion-feedback);
     cursor: pointer;
-    border-radius: 999px;
+    border-radius: var(--spacing-size-s);
     padding: var(--spacing-size-xs) var(--spacing-size-m);
     color: inherit;
     font-weight: 500;
@@ -65,6 +68,10 @@ const {
   .button--icon-only {
     /* The icon box is 1em wide and 1lh tall, so widen the sides by half the difference to stay square. */
     padding: var(--spacing-size-xs) calc(var(--spacing-size-xs) + (1lh - 1em) / 2);
+  }
+
+  .button--round {
+    border-radius: 999px;
   }
 
   .button--primary {
