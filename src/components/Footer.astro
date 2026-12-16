@@ -89,6 +89,8 @@ const { items } = Astro.props;
   .footer {
     display: grid;
     gap: var(--spacing-size-m) var(--spacing-size-l);
+    /* The same rhythm as between the sections above it. */
+    margin-block-start: var(--spacing-section);
     padding: var(--spacing-size-xl) var(--spacing-size-l) var(--spacing-size-l);
 
     @container (width > 500px) {
