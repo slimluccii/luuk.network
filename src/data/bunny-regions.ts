@@ -126,3 +126,46 @@ export const bunnyRegions: Record<string, string> = {
   VN: "Ho Chi Minh",
   WA: "Seattle",
 };
+
+/**
+ * The Dutch names of the cities above, for those that have one of their own. A city that is not
+ * listed is written the same in Dutch.
+ */
+export const bunnyCitiesInDutch: Record<string, string> = {
+  Athens: "Athene",
+  Baghdad: "Bagdad",
+  Bahrain: "Bahrein",
+  Baku: "Bakoe",
+  Belgrade: "Belgrado",
+  Bogota: "Bogotá",
+  Brasilia: "Brasília",
+  Brussels: "Brussel",
+  Bucharest: "Boekarest",
+  Budapest: "Boedapest",
+  Cairo: "Caïro",
+  "Cape Town": "Kaapstad",
+  Copenhagen: "Kopenhagen",
+  Guatemala: "Guatemala-Stad",
+  "Ho Chi Minh": "Ho Chi Minhstad",
+  "Hong Kong": "Hongkong",
+  Istanbul: "Istanboel",
+  Keflavik: "Keflavík",
+  "Kuwait City": "Koeweit-Stad",
+  Lisbon: "Lissabon",
+  London: "Londen",
+  Luxembourg: "Luxemburg",
+  "Mexico City": "Mexico-Stad",
+  Milan: "Milaan",
+  Moscow: "Moskou",
+  "New York City": "New York",
+  Paris: "Parijs",
+  Prague: "Praag",
+  Riyadh: "Riyad",
+  "Sao Paulo": "São Paulo",
+  Seoul: "Seoel",
+  Tokyo: "Tokio",
+  Vienna: "Wenen",
+  Warsaw: "Warschau",
+  Yerevan: "Jerevan",
+  Zurich: "Zürich",
+};
