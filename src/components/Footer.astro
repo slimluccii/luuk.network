@@ -2,8 +2,7 @@
 import Seal from "~/components/Seal.astro";
 import type { MenuItem } from "~/datocms/menu";
 import { socialLinks } from "~/data/contact";
-import { pageMetrics } from "~/data/page-metrics";
-import { n, t } from "~/i18n";
+import { t } from "~/i18n";
 
 interface Props {
   items: MenuItem[];
@@ -61,29 +60,56 @@ const { items } = Astro.props;
     </div>
   </div>
 
-  <div class="footer__metrics">
-    <dl>
-      {
-        pageMetrics.transfer.map(({ label, kilobytes }) => (
-          <div>
-            <dt>{label}</dt>
-            <dd>{n(kilobytes, { style: "unit", unit: "kilobyte", maximumFractionDigits: 1 })}</dd>
-          </div>
-        ))
-      }
-    </dl>
-    <dl>
-      <div>
-        <dt>{t("metric_edge")}</dt>
-        <dd>{pageMetrics.edge}</dd>
-      </div>
-      <div>
-        <dt>{t("metric_response")}</dt>
-        <dd>{n(pageMetrics.responseMilliseconds, { style: "unit", unit: "millisecond" })}</dd>
-      </div>
-    </dl>
-  </div>
+  {/* Filled in by the script below with what this visit cost; hidden until then, and without scripts. */}
+  <dl class="footer__metrics" hidden data-page-metrics>
+    <div>
+      <dt>HTML</dt>
+      <dd data-metric="html"></dd>
+    </div>
+    <div>
+      <dt>CSS</dt>
+      <dd data-metric="css"></dd>
+    </div>
+    <div>
+      <dt>JS</dt>
+      <dd data-metric="js"></dd>
+    </div>
+    <div>
+      <dt>{t("metric_response")}</dt>
+      <dd data-metric="response"></dd>
+    </div>
+  </dl>
 </footer>
+
+<script>
+  import { measurePage } from "~/scripts/page-metrics";
+
+  const bar = document.querySelector<HTMLElement>("[data-page-metrics]");
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+
+  // After the load event, so the response has ended and its size is known.
+  const show = () => {
+    if (!bar || !navigation) return;
+    const metrics = measurePage(navigation, performance.getEntriesByType("resource") as PerformanceResourceTiming[]);
+    const locale = document.documentElement.lang;
+    const kilobytes = new Intl.NumberFormat(locale, { style: "unit", unit: "kilobyte", maximumFractionDigits: 1 });
+    const milliseconds = new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 0 });
+    const text = {
+      html: kilobytes.format(metrics.html / 1000),
+      css: kilobytes.format(metrics.css / 1000),
+      js: kilobytes.format(metrics.js / 1000),
+      response: milliseconds.format(metrics.response),
+    };
+    for (const [key, value] of Object.entries(text)) {
+      const cell = bar.querySelector(`[data-metric="${key}"]`);
+      if (cell) cell.textContent = value;
+    }
+    bar.hidden = false;
+  };
+
+  if (document.readyState === "complete") setTimeout(show);
+  else addEventListener("load", () => setTimeout(show), { once: true });
+</script>
 
 <style>
   .footer {
@@ -167,7 +193,6 @@ const { items } = Astro.props;
   .footer__metrics {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     gap: var(--spacing-size-xs) var(--spacing-size-s);
     border-block-start: 1px solid color-mix(in srgb, currentColor 12%, transparent);
     padding-block-start: var(--spacing-size-m);
@@ -177,18 +202,14 @@ const { items } = Astro.props;
       grid-column: 1 / -1;
     }
 
-    dl,
+    margin: 0;
+
+    &[hidden] {
+      display: none;
+    }
+
     div {
       display: flex;
-      flex-wrap: wrap;
-      margin: 0;
-    }
-
-    dl {
-      gap: var(--spacing-size-s);
-    }
-
-    div {
       gap: 0.25em;
     }
 
