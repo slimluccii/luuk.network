@@ -41,20 +41,20 @@ const { block } = Astro.props;
     }
   }
 
-  /* Large, behind the heading, its centre above and right of the middle of the hero, so it follows the
-     centred content. <main> clips what runs past the column. */
+  /* Large, behind the heading, its centre level with the middle of the hero and three quarters to the
+     right, so it follows the centred content. <main> clips what runs past the column. */
   .hero-block__dial {
     position: absolute;
     z-index: -1;
-    translate: 0 -65%;
+    translate: 0 -50%;
     inset-block-start: 50%;
-    inset-inline-end: -55cqi;
-    inline-size: 160cqi;
+    inset-inline-end: -75cqi;
+    inline-size: 200cqi;
 
     /* On narrow screens it may run off the right edge. */
     @container (width <= 500px) {
-      inset-inline-end: -100cqi;
-      inline-size: 230cqi;
+      inset-inline-end: -125cqi;
+      inline-size: 280cqi;
     }
   }
 
