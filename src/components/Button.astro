@@ -5,7 +5,7 @@ import Icon from "~/components/Icon.astro";
 
 type Props<Tag extends "button" | "a" = "button"> = Polymorphic<{
   as: Tag;
-  variant?: "primary" | "transparent";
+  variant?: "primary" | "secondary" | "transparent";
   icon?: IconName;
   iconOnly?: boolean;
   /** A pill, or a circle with `iconOnly`, instead of rounded corners. */
@@ -13,7 +13,7 @@ type Props<Tag extends "button" | "a" = "button"> = Polymorphic<{
 }>;
 const {
   as: Tag = "button",
-  variant,
+  variant = "primary",
   icon,
   iconOnly,
   round,
@@ -25,7 +25,8 @@ const {
 <Tag
   class:list={[
     "button",
-    { glass: variant !== "transparent", [`button--${variant}`]: variant, "button--icon-only": iconOnly, "button--round": round },
+    `button--${variant}`,
+    { glass: variant !== "transparent", "button--icon-only": iconOnly, "button--round": round },
     className,
   ]}
   {...props}
@@ -37,8 +38,9 @@ const {
 </Tag>
 
 <style>
-  /* Glass like the other controls. Without a variant it is neutral; primary is tinted gold and
-     nearly opaque, so it stays clear over any content (the mobile menu button floats over the page). */
+  /* Glass like the other controls. Primary, the default, is tinted gold and nearly opaque, so it
+     stays clear over any content (the mobile menu button floats over the page). Secondary is the
+     neutral glass of the language button. Transparent has no surface until hovered. */
   .button {
     display: inline-flex;
     align-items: center;
@@ -52,13 +54,6 @@ const {
     color: inherit;
     font-weight: 500;
     text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      --glass-fill: color-mix(in oklch, var(--color-surface-control) 70%, transparent);
-
-      color: var(--color-brand-primary);
-    }
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;
@@ -86,6 +81,15 @@ const {
       --glass-fill: var(--color-brand-primary);
 
       color: var(--color-surface-canvas);
+    }
+  }
+
+  .button--secondary {
+    &:hover,
+    &:focus-visible {
+      --glass-fill: color-mix(in oklch, var(--color-surface-control) 70%, transparent);
+
+      color: var(--color-brand-primary);
     }
   }
 
