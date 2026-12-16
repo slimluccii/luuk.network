@@ -30,6 +30,7 @@ const { block } = Astro.props;
     display: grid;
     position: relative;
     isolation: isolate;
+    view-timeline: --hero block;
     /* Most of the first screen, so the next section starts below the fold, as in the design. */
     min-block-size: calc(100svh - var(--spacing-size-xl));
     align-content: center;
@@ -58,11 +59,55 @@ const { block } = Astro.props;
       --dial-focus-at: 20% 85%;
     }
 
+    /* Depth: as the hero scrolls away the dial lags behind, at about half the speed of the text,
+       while the dust behind stays put. Where scroll timelines are missing it simply scrolls along. */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        animation: hero-dial-depth linear both;
+        animation-timeline: --hero;
+      }
+    }
+
     /* On narrow screens it may run off the right edge. */
     @container (width <= 500px) {
       inset-inline-end: -125cqi;
       inline-size: 280cqi;
     }
+  }
+
+  /* The view timeline runs from the hero entering at the bottom to leaving at the top; at the start of
+     the page it is about halfway, where the dial sits where the layout puts it. */
+  @keyframes hero-dial-depth {
+    from {
+      transform: translateY(-45svh);
+    }
+
+    to {
+      transform: translateY(45svh);
+    }
+  }
+
+  /* Atmosphere: a cool haze low behind the dial, where its far side tilts away. */
+  .hero-block::before {
+    position: absolute;
+    z-index: -2;
+    inset: 0 -30cqi;
+    background: radial-gradient(
+      ellipse 50% 40% at 62% 72%,
+      rgb(70 92 140 / 0.16),
+      rgb(70 92 140 / 0.05) 55%,
+      transparent 75%
+    );
+    pointer-events: none;
+    content: "";
+  }
+
+  /* The text floats over the dial: a dark halo pushes the lines right behind it back. */
+  .hero-block__heading,
+  .hero-block__lead {
+    text-shadow:
+      0 0 0.4em var(--color-surface-canvas),
+      0 0 1em var(--color-surface-canvas);
   }
 
   .hero-block__heading {

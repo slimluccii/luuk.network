@@ -35,6 +35,14 @@ const PROTOTYPE_GRAINS = 1600;
 const PROTOTYPE_FOCAL = 264;
 const MIN_GRAINS = 1200;
 const MAX_GRAINS = 8000;
+// Motes: a few large, out-of-focus grains just in front of the viewer, drawn over the page.
+// They pass by far faster than the dust behind, which is what makes the page read as deep.
+const MOTE_NEAR = 0.05;
+const MOTE_FAR = 0.24;
+const MOTE_AREA = 90000;
+const MIN_MOTES = 6;
+const MAX_MOTES = 18;
+const MOTE_ALPHA = 0.09;
 
 type Grain = {
   x: number;
@@ -49,6 +57,8 @@ type Grain = {
   round: boolean;
   twinkle: number;
 };
+
+type Mote = { x: number; y: number; z: number; lit: number };
 
 type Lens = { x: number; y: number; z: number; mass: number; spin: number };
 
@@ -71,17 +81,20 @@ void main() {
   vShape = aShape;
 }`;
 
-// aShape: radius, alpha, stretch, angle. Draws a soft ellipse inside the point sprite.
+// aShape: radius, alpha, stretch, angle. Draws an ellipse inside the point sprite: crisp for dust,
+// or with uSoft a disc whose edge fades out, like an out-of-focus light.
 const FRAGMENT_SHADER = `
 precision mediump float;
 varying vec4 vShape;
 uniform vec3 uColor;
+uniform float uSoft;
 void main() {
   float radius = vShape.x, stretch = vShape.z, angle = vShape.w;
   vec2 p = (gl_PointCoord * 2.0 - 1.0) * (radius * stretch + 1.0);
   vec2 q = vec2(cos(angle) * p.x + sin(angle) * p.y, -sin(angle) * p.x + cos(angle) * p.y);
   float d = length(vec2(q.x / (radius * stretch), q.y / radius));
-  float alpha = vShape.y * clamp((1.0 - d) * max(radius, 0.5) + 0.5, 0.0, 1.0);
+  float crisp = clamp((1.0 - d) * max(radius, 0.5) + 0.5, 0.0, 1.0);
+  float alpha = vShape.y * mix(crisp, smoothstep(1.0, 0.35, d), uSoft);
   gl_FragColor = vec4(uColor * alpha, alpha);
 }`;
 
@@ -92,11 +105,15 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return shader;
 }
 
-export type SpaceDust = {
-  setPaused(paused: boolean): void;
+type Pass = {
+  data: Float32Array;
+  count: number;
+  rgb: readonly [number, number, number];
+  soft?: boolean;
 };
 
-export function startSpaceDust(canvas: HTMLCanvasElement, paused: boolean): SpaceDust | undefined {
+/** Draws batches of points (x, y, radius, alpha, stretch, angle) on one canvas. */
+function createPointRenderer(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true });
   if (!gl) return undefined;
 
@@ -109,8 +126,7 @@ export function startSpaceDust(canvas: HTMLCanvasElement, paused: boolean): Spac
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   const position = gl.getAttribLocation(program, "aPosition");
   const shape = gl.getAttribLocation(program, "aShape");
   gl.enableVertexAttribArray(position);
@@ -120,26 +136,67 @@ export function startSpaceDust(canvas: HTMLCanvasElement, paused: boolean): Spac
   const resolution = gl.getUniformLocation(program, "uResolution");
   const pixelRatio = gl.getUniformLocation(program, "uPixelRatio");
   const color = gl.getUniformLocation(program, "uColor");
+  const soft = gl.getUniformLocation(program, "uSoft");
+
+  return {
+    resize(width: number, height: number, ratio: number) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(resolution, width, height);
+      gl.uniform1f(pixelRatio, ratio);
+    },
+    draw(passes: Pass[]) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      for (const pass of passes) {
+        gl.uniform3f(color, pass.rgb[0] / 255, pass.rgb[1] / 255, pass.rgb[2] / 255);
+        gl.uniform1f(soft, pass.soft ? 1 : 0);
+        gl.bufferData(gl.ARRAY_BUFFER, pass.data.subarray(0, pass.count * 6), gl.STREAM_DRAW);
+        gl.drawArrays(gl.POINTS, 0, pass.count);
+      }
+    },
+  };
+}
+
+export type SpaceDust = {
+  setPaused(paused: boolean): void;
+};
+
+/**
+ * Starts the dust on `canvas`, behind the page. With `foreground`, a canvas over the page, a few
+ * out-of-focus motes drift past in front as well.
+ */
+export function startSpaceDust(
+  canvas: HTMLCanvasElement,
+  paused: boolean,
+  foreground?: HTMLCanvasElement,
+): SpaceDust | undefined {
+  const renderer = createPointRenderer(canvas);
+  if (!renderer) return undefined;
+  const front = foreground && createPointRenderer(foreground);
 
   // Two draw passes, far (cool) and near (white), so color needs no per-grain attribute.
   const far = new Float32Array(MAX_GRAINS * 6);
   const near = new Float32Array(MAX_GRAINS * 6);
+  const motesData = new Float32Array(MAX_MOTES * 6);
 
   let width = 0;
   let height = 0;
   let ratio = 1;
   let grainCount = MIN_GRAINS;
+  let moteCount = MIN_MOTES;
   function resize() {
     ratio = Math.min(2, devicePixelRatio || 1);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    gl!.viewport(0, 0, canvas.width, canvas.height);
+    renderer!.resize(width, height, ratio);
+    front?.resize(width, height, ratio);
     const focal = Math.min(width, height) * 0.6;
     grainCount = Math.round(
       Math.min(MAX_GRAINS, Math.max(MIN_GRAINS, PROTOTYPE_GRAINS * (focal / PROTOTYPE_FOCAL) ** 2)),
     );
+    moteCount = Math.round(Math.min(MAX_MOTES, Math.max(MIN_MOTES, (width * height) / MOTE_AREA)));
   }
 
   let headX = 0;
@@ -163,9 +220,22 @@ export function startSpaceDust(canvas: HTMLCanvasElement, paused: boolean): Spac
     };
   }
   const grains: Grain[] = [];
+  // A mote starts anywhere on screen at its depth, so it never pops in at an edge.
+  function mote(z = random(MOTE_NEAR, MOTE_FAR)): Mote {
+    const focal = Math.min(width, height) * 0.6;
+    return {
+      x: headX + random(-0.55, 0.55) * (width / focal) * z,
+      y: headY + random(-0.55, 0.55) * (height / focal) * z,
+      z,
+      lit: 0,
+    };
+  }
+  const motes: Mote[] = [];
   const fillGrains = () => {
     while (grains.length < grainCount) grains.push(grain());
     grains.length = grainCount;
+    while (front && motes.length < moteCount) motes.push(mote());
+    motes.length = front ? moteCount : 0;
   };
   resize();
   fillGrains();
@@ -361,17 +431,44 @@ export function startSpaceDust(canvas: HTMLCanvasElement, paused: boolean): Spac
       out[o + 5] = angle;
     }
 
-    gl!.clearColor(0, 0, 0, 0);
-    gl!.clear(gl!.COLOR_BUFFER_BIT);
-    gl!.uniform2f(resolution, width, height);
-    gl!.uniform1f(pixelRatio, ratio);
-    for (const [data, count, rgb] of [
-      [far, farCount, [190, 206, 236]],
-      [near, nearCount, [245, 245, 242]],
-    ] as const) {
-      gl!.uniform3f(color, rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
-      gl!.bufferData(gl!.ARRAY_BUFFER, data.subarray(0, count * 6), gl!.STREAM_DRAW);
-      gl!.drawArrays(gl!.POINTS, 0, count);
+    renderer!.draw([
+      { data: far, count: farCount, rgb: [190, 206, 236] },
+      { data: near, count: nearCount, rgb: [245, 245, 242] },
+    ]);
+
+    if (front) {
+      const moteSize = shortSide * 0.0016;
+      let count = 0;
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.z -= flight;
+        const [sx, sy] = project(m.x, m.y, m.z);
+        const radius = moteSize / m.z;
+        if (
+          m.z < MOTE_NEAR ||
+          sx < -radius ||
+          sx > width + radius ||
+          sy < -radius ||
+          sy > height + radius
+        ) {
+          motes[i] = mote(MOTE_FAR);
+          continue;
+        }
+        const distance = Math.hypot(sx - pointerX, sy - pointerY);
+        const target = pointerOn * Math.exp(-(distance * distance) / (lightRadius * lightRadius));
+        m.lit += (target - m.lit) * (target > m.lit ? 0.1 : 0.02);
+        // Fades in out of the distance and out again just before it would pass the viewer.
+        const fade =
+          smoothstep(MOTE_FAR, MOTE_FAR - 0.05, m.z) * smoothstep(MOTE_NEAR, MOTE_NEAR + 0.04, m.z);
+        const o = count++ * 6;
+        motesData[o] = sx;
+        motesData[o + 1] = sy;
+        motesData[o + 2] = radius;
+        motesData[o + 3] = (MOTE_ALPHA + m.lit * 0.12) * fade;
+        motesData[o + 4] = 1;
+        motesData[o + 5] = 0;
+      }
+      front.draw([{ data: motesData, count, rgb: [245, 240, 230], soft: true }]);
     }
 
     frame = requestAnimationFrame(step);
