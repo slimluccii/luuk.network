@@ -20,9 +20,9 @@ const { class: className, ...props } = Astro.props;
     flex-direction: column;
     justify-content: flex-end;
     gap: var(--spacing-size-xs);
-    /* Tall enough to open the page, and always clear of the header's controls and the back link. */
-    min-block-size: 30svh;
-    padding: calc(var(--header-block-size) + var(--spacing-size-xl)) var(--spacing-size-l)
+    /* No taller than it needs to be: clear of the header's controls and the back link, then the title. */
+    padding: calc(var(--header-block-size) + var(--spacing-size-l) + var(--spacing-size-s))
+      var(--spacing-size-l)
       calc(var(--spacing-size-l) + 12px);
 
     /* A hairline under the title, fading out to the right. Plain, not a ruler: the page already has
