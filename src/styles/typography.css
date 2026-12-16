@@ -52,7 +52,7 @@ h6 {
 }
 
 a {
-  color: var(--color-brand-primary);
+  color: var(--color-text-link);
   text-underline-offset: 0.25em;
 
   &:hover {

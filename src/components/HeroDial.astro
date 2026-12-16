@@ -212,9 +212,9 @@ const outerDots = range(4).map((row) =>
     color: var(--color-brand-primary);
     pointer-events: none;
 
-    /* On paper thin gold lines wash out, so the dial is drawn in ink warmed with the gold. */
+    /* On paper thin gold lines wash out, so the gold is deepened a little to hold its own. */
     :global(:root[data-theme="light"]) & {
-      color: color-mix(in oklch, var(--color-brand-primary) 55%, var(--color-text-base));
+      color: color-mix(in oklch, var(--color-brand-primary) 70%, var(--color-text-base));
     }
     /* The far side (bottom) is dimmer, like the depth fade in the design, and fades further into the haze. */
     mask-image: linear-gradient(to bottom, #000 30%, rgb(0 0 0 / 0.3));
