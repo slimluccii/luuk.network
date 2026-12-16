@@ -69,6 +69,11 @@ const { pathname } = Astro.url;
     padding: 0;
     list-style: none;
     gap: var(--spacing-size-s);
+
+    @container (width <= 800px) {
+      gap: 0;
+    }
+
     &::before {
       position: absolute;
       inset-block: calc(-1 * var(--spacing-size-s));
@@ -104,7 +109,9 @@ const { pathname } = Astro.url;
     text-decoration: none;
     text-transform: uppercase;
 
+    /* In the slide-out menu the links are tapped: 44px tall, the padding taking the place of the gap. */
     @container (width <= 800px) {
+      padding-block: 0.6875rem;
       font-size: 1rem;
     }
 
