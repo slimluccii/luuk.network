@@ -272,6 +272,13 @@ const { items } = Astro.props;
     [hidden] {
       display: none;
     }
+
+    /* Sizes on the left, the server's side on the right: whichever of edge and response comes
+       first takes the free space before it. */
+    [data-metric-edge],
+    [data-metric-edge][hidden] + div {
+      margin-inline-start: auto;
+    }
   }
 
   @keyframes footer-metric-shimmer {
