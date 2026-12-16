@@ -69,12 +69,10 @@ const { pathname } = Astro.url;
     padding: 0;
     list-style: none;
     gap: var(--spacing-size-s);
-    padding-inline: calc(var(--spacing-size-xs) + var(--rail)) var(--spacing-size-xs);
-
     &::before {
       position: absolute;
       inset-block: calc(-1 * var(--spacing-size-s));
-      inset-inline-start: var(--spacing-size-xs);
+      inset-inline-start: 0;
       inline-size: 12px;
       background:
         linear-gradient(var(--ruler), var(--ruler)) 0 0 / 1px 100% no-repeat,
@@ -85,6 +83,11 @@ const { pathname } = Astro.url;
       content: "";
       --ruler: rgb(245 245 242 / 0.18);
     }
+  }
+
+  .nav-list__link,
+  .nav-list__sublist {
+    margin-inline-start: var(--rail);
   }
 
   .nav-list__link {
@@ -176,8 +179,7 @@ const { pathname } = Astro.url;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-size-xs);
-    margin: 0;
-    margin-block-start: var(--spacing-size-xs);
+    margin-block: var(--spacing-size-xs) 0;
     padding: 0;
     list-style: none;
   }
