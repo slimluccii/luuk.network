@@ -99,8 +99,13 @@ const { class: className, ...props } = Astro.props;
 
     // The position and the gold fill follow the scroll, bent so they cross each node at the very
     // moment its section becomes current, instead of running ahead of or behind the snapped nodes.
+    let linkedStops = "";
     const followScroll = () => {
       if (!("ScrollTimeline" in window) || !gold || !position) return;
+      const next = JSON.stringify(items.map(({ reach, at }) => [reach, at]));
+      // Replacing the animations restarts them for a frame, so only when the sections really moved.
+      if (next === linkedStops && linked.length > 0) return;
+      linkedStops = next;
       for (const animation of linked) animation.cancel();
       const timeline = new ScrollTimeline({ source: document.documentElement });
       const stops = [{ offset: 0, at: 0 }, ...items.map(({ reach, at }) => ({ offset: reach, at })), { offset: 1, at: 1 }];
@@ -288,10 +293,16 @@ const { class: className, ...props } = Astro.props;
       z-index: 1;
       /* Clear of the header controls and the menu button by the same space they keep from the edges,
          plus the sun at each end of the track (22px out, 11px radius). */
-      inset-block-start: calc(var(--header-block-size) + 33px);
-      inset-block-end: calc(
+      --rail-start: calc(var(--header-block-size) + 33px);
+      --rail-end: calc(
         max(var(--spacing-size-m), env(safe-area-inset-bottom)) + var(--control-block-size) + var(--spacing-size-m) + 33px
       );
+
+      /* A fixed length from the smallest viewport, not stretched between top and bottom: on phones
+         the viewport grows and shrinks as the browser's bars slide away, and a rail that followed
+         would be laid out again on every frame of a scroll. */
+      inset-block-start: var(--rail-start);
+      block-size: calc(100svh - var(--rail-start) - var(--rail-end));
       inset-inline-end: var(--spacing-size-s);
       inline-size: 20px;
 
