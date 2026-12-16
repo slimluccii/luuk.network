@@ -31,7 +31,7 @@ const { name, title, class: className, ...props } = Astro.props;
   }
 
   /* When its link or button is hovered or focused, an icon glows and pops like a node in the
-     scroll marker; arrows also lean the way they point. */
+     scroll marker. */
   :global(:is(a, button, summary):is(:hover, :focus-visible)) > .icon {
     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-brand-primary) 55%, transparent));
   }
@@ -39,18 +39,6 @@ const { name, title, class: className, ...props } = Astro.props;
   @media (prefers-reduced-motion: no-preference) {
     :global(:is(a, button, summary):is(:hover, :focus-visible)) > .icon {
       animation: icon-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
-    }
-
-    :global(:is(a, button):is(:hover, :focus-visible)) > :is(.icon--arrow-right, .icon--square-arrow-up-right) {
-      animation-name: icon-pop, icon-lean-forward;
-      animation-duration: 0.38s, 0.5s;
-      animation-fill-mode: none, forwards;
-    }
-
-    :global(:is(a, button):is(:hover, :focus-visible)) > .icon--arrow-left {
-      animation-name: icon-pop, icon-lean-back;
-      animation-duration: 0.38s, 0.5s;
-      animation-fill-mode: none, forwards;
     }
   }
 
@@ -61,18 +49,6 @@ const { name, title, class: className, ...props } = Astro.props;
 
     70% {
       scale: 0.95;
-    }
-  }
-
-  @keyframes icon-lean-forward {
-    to {
-      translate: 0.15em 0;
-    }
-  }
-
-  @keyframes icon-lean-back {
-    to {
-      translate: -0.15em 0;
     }
   }
 </style>
