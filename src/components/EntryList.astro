@@ -59,8 +59,9 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
 
 <style>
   .entry-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    /* Every card as tall as the tallest, so the list reads as one even stack. */
+    grid-auto-rows: 1fr;
     gap: var(--spacing-size-l);
     margin: 0;
     padding: 0;
@@ -75,6 +76,7 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
     display: grid;
     position: relative;
     border-radius: var(--spacing-size-m);
+    block-size: 100%;
     overflow: hidden;
 
     /* On hover a gold light falls in from the corner with the icon, as on the carousel's cards. */
@@ -150,9 +152,15 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
     text-decoration-line: underline;
   }
 
+  /* Three lines at most, ending in an ellipsis; the full text is on the page it links to. */
   .entry__description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
     opacity: var(--opacity-muted);
     margin: 0;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   .entry__meta {
