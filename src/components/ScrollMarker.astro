@@ -18,11 +18,14 @@ const { class: className, ...props } = Astro.props;
   <div class="scroll-marker__track">
     <div class="scroll-marker__ruler" aria-hidden="true"></div>
     <div class="scroll-marker__ruler scroll-marker__ruler--gold" aria-hidden="true"></div>
+    <div class="scroll-marker__ruler scroll-marker__ruler--flash" aria-hidden="true"></div>
     <ol class="scroll-marker__sections" role="list"></ol>
     <span class="scroll-marker__position" aria-hidden="true"></span>
+    {/* On the compact rail: the position marker in flight, with the name of the point it reached. */}
+    <span class="scroll-marker__beacon" aria-hidden="true"><span class="scroll-marker__callout glass"></span></span>
     {/* Finials at both ends, like the caps of a curtain rod. */}
-    <a class="scroll-marker__finial scroll-marker__finial--start" href="#top"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span>{t("marker_intro")}</span></a>
-    <a class="scroll-marker__finial scroll-marker__finial--end" href="#footer"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span>{t("marker_end")}</span></a>
+    <a class="scroll-marker__finial scroll-marker__finial--start" href="#top"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span class="scroll-marker__name">{t("marker_intro")}</span></a>
+    <a class="scroll-marker__finial scroll-marker__finial--end" href="#footer"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span class="scroll-marker__name">{t("marker_end")}</span></a>
   </div>
 </nav>
 
@@ -47,14 +50,16 @@ const { class: className, ...props } = Astro.props;
       const link = document.createElement("a");
       link.className = "scroll-marker__link";
       link.href = `#${heading.id}`;
-      link.textContent = heading.textContent?.trim() ?? "";
+      const name = document.createElement("span");
+      name.className = "scroll-marker__name";
+      name.textContent = heading.textContent?.trim() ?? "";
       const node = document.createElement("span");
       node.className = "scroll-marker__node";
       node.setAttribute("aria-hidden", "true");
-      link.append(node);
+      link.append(name, node);
       item.append(link);
       list.append(item);
-      return { heading, item, link, at: 0, reach: 0 };
+      return { heading, item, link, name: name.textContent, at: 0, reach: 0 };
     });
 
     const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -124,11 +129,82 @@ const { class: className, ...props } = Astro.props;
       finial.toggleAttribute("data-touching", touching);
       if (which === "end") marker.toggleAttribute("data-complete", touching);
       if (touching && settled && !isMotionPaused()) pop(finial);
+      if (touching && which === "end") announce(finial.textContent?.trim() ?? "");
     };
     const pop = (element: HTMLElement) => {
       element.removeAttribute("data-pop");
       void element.offsetWidth;
       element.setAttribute("data-pop", "");
+    };
+
+    // When the full marker does not fit, it becomes a bare rail along the edge without names or links.
+    // Reaching a point flashes the ruler, the position marker shoots up to the top of the rail with
+    // the point's name beside it, and after a moment it drops back to where you are and follows the
+    // scroll again. Points reached while it is up only swap the name, so a fast swipe shows one label.
+    const flash = marker.querySelector<HTMLElement>(".scroll-marker__ruler--flash");
+    const beacon = marker.querySelector<HTMLElement>(".scroll-marker__beacon");
+    const callout = beacon?.querySelector<HTMLElement>(".scroll-marker__callout");
+    const HOLD = 2000;
+    const RISE = { duration: 380, easing: "cubic-bezier(0.3, 1.6, 0.5, 1)" };
+    const FALL = { duration: 380, easing: "cubic-bezier(0.4, 0, 0.2, 1)" };
+    let compact = false;
+    let flight: Animation | undefined;
+    let hold = 0;
+
+    const still = () => isMotionPaused() || !("ScrollTimeline" in window);
+
+    const fly = (to: string, timing: KeyframeAnimationOptions) => {
+      if (!beacon) return;
+      // Start from wherever the marker is, even halfway through an earlier flight.
+      if (flight) {
+        flight.commitStyles();
+        flight.cancel();
+      }
+      flight = beacon.animate([{ insetBlockStart: to }], { ...timing, fill: "forwards" });
+      return flight;
+    };
+
+    const land = () => {
+      clearTimeout(hold);
+      flight?.cancel();
+      marker.removeAttribute("data-announcing");
+      marker.removeAttribute("data-returning");
+    };
+
+    const announce = (text: string) => {
+      if (!compact || !settled || !beacon || !callout || !flash || !position) return;
+      callout.textContent = text;
+      if (!still()) pop(flash);
+      if (!marker.hasAttribute("data-announcing")) {
+        beacon.style.insetBlockStart = getComputedStyle(position).insetBlockStart;
+        marker.setAttribute("data-announcing", "");
+        if (!still()) {
+          pop(beacon);
+          pop(callout);
+        }
+      }
+      marker.removeAttribute("data-returning");
+      if (still()) beacon.style.insetBlockStart = "0px";
+      else fly("0px", RISE);
+      clearTimeout(hold);
+      hold = window.setTimeout(retire, HOLD);
+    };
+
+    const retire = () => {
+      if (still() || !position) return land();
+      marker.setAttribute("data-returning", "");
+      fly(getComputedStyle(position).insetBlockStart, FALL)
+        ?.finished.then(() => {
+          if (marker.hasAttribute("data-returning")) land();
+        })
+        .catch(() => {});
+    };
+
+    const measureMode = () => {
+      compact = getComputedStyle(marker).getPropertyValue("--marker-compact").trim() === "1";
+      // The rail is decoration only: too thin to tap, and its names are not shown.
+      marker.inert = compact;
+      if (!compact) land();
     };
 
     let current = -1;
@@ -156,6 +232,7 @@ const { class: className, ...props } = Astro.props;
         link.setAttribute("aria-current", "location");
         // "Poof, you're there": a short pop when you reach a section, unless motion is paused.
         if (!isMotionPaused()) pop(item);
+        announce(items[reached].name);
       }
       current = reached;
     };
@@ -173,17 +250,24 @@ const { class: className, ...props } = Astro.props;
       },
       { passive: true },
     );
-    new ResizeObserver(() => {
+    // The page for where headings sit, the track for the ruler's own length, which changes on its own
+    // when the marker switches to the compact rail or first appears.
+    const resize = new ResizeObserver(() => {
+      measureMode();
       place();
       update();
-    }).observe(document.body);
+    });
+    resize.observe(document.body);
+    resize.observe(track);
 
+    // Shown before the first measurement, since a hidden track has no length to place sections on.
+    marker.hidden = false;
+    measureMode();
     place();
     current = -2;
     update();
     // Pops start after the first measurement, so loading at the top of a page doesn't pop.
     settled = true;
-    marker.hidden = false;
   }
 </script>
 
@@ -192,16 +276,46 @@ const { class: className, ...props } = Astro.props;
   .scroll-marker {
     --marker-track: 70svh;
     --marker-line: 20%;
+    /* Read by the script to switch between the full marker and the compact rail. */
+    --marker-compact: 0;
 
-    display: none;
+    /* Where the full marker does not fit: a bare rail along the right edge, between the header and the bottom. */
+    @container (width <= 1200px) {
+      --marker-compact: 1;
+      --marker-line: 19px;
 
-    @container (width > 1200px) {
-      display: block;
+      position: fixed;
+      z-index: 1;
+      inset-block-start: var(--header-block-size);
+      /* Clear of the menu button in the corner by the same space the button keeps from the edges:
+         its inset, its size (one control and its 1px border), that space again, and the end sun below the track (22px + 11px). */
+      inset-block-end: calc(
+        max(var(--spacing-size-m), env(safe-area-inset-bottom)) + 1.5 * var(--typography-scale-body) + 2 *
+          var(--spacing-size-xs) + 2px + var(--spacing-size-m) + 33px
+      );
+      inset-inline-end: var(--spacing-size-s);
+      inline-size: 20px;
+
+      .scroll-marker__track {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        block-size: auto;
+      }
+
+      .scroll-marker__name {
+        display: none;
+      }
     }
 
     &[hidden] {
       display: none;
     }
+  }
+
+  /* The open menu covers the page; the rail goes with it. */
+  :root[data-menu-open] .scroll-marker {
+    visibility: hidden;
   }
 
   .scroll-marker__track {
@@ -239,7 +353,26 @@ const { class: className, ...props } = Astro.props;
     clip-path: inset(0 0 calc(100% - 1px) 0);
   }
 
-  .scroll-marker__position {
+  /* A gold copy of the whole ruler that lights up for a moment when you reach a point. */
+  .scroll-marker__ruler--flash {
+    --ruler: var(--color-brand-highlight);
+
+    opacity: 0;
+    filter: drop-shadow(0 0 3px rgb(255 214 140 / 0.8));
+
+    &[data-pop] {
+      animation: scroll-marker-flash 0.6s ease-out;
+    }
+  }
+
+  @keyframes scroll-marker-flash {
+    25% {
+      opacity: 1;
+    }
+  }
+
+  .scroll-marker__position,
+  .scroll-marker__beacon {
     position: absolute;
     translate: -50% -50%;
     inset-block-start: 0;
@@ -250,6 +383,58 @@ const { class: className, ...props } = Astro.props;
     inline-size: 7px;
     block-size: 7px;
     opacity: 0;
+  }
+
+  .scroll-marker__beacon {
+    display: none;
+    opacity: 1;
+    box-shadow: 0 0 10px 1px rgb(255 214 140 / 0.35);
+
+    &[data-pop] {
+      animation: scroll-marker-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+  }
+
+  [data-announcing] {
+    .scroll-marker__beacon {
+      display: block;
+    }
+
+    .scroll-marker__position {
+      opacity: 0;
+    }
+  }
+
+  /* The name, to the left of the marker at the top of the rail. */
+  .scroll-marker__callout {
+    position: absolute;
+    translate: 0 -50%;
+    inset-block-start: 50%;
+    inset-inline-end: calc(100% + var(--spacing-size-s));
+    transition: opacity 0.2s ease;
+    border-radius: 999px;
+    padding: var(--spacing-size-xs) var(--spacing-size-s);
+    color: var(--color-brand-highlight);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &[data-pop] {
+      animation: scroll-marker-callout 0.38s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+  }
+
+  [data-returning] .scroll-marker__callout {
+    opacity: 0;
+  }
+
+  @keyframes scroll-marker-callout {
+    from {
+      opacity: 0;
+      translate: 8px -50%;
+      scale: 0.85;
+    }
   }
 
   /* The script links the fill and the position to the scroll; without scroll timelines both stay hidden. */
@@ -506,7 +691,10 @@ const { class: className, ...props } = Astro.props;
     [data-pop] .scroll-marker__sun::after,
     [data-pop] .scroll-marker__node,
     [data-pop] .scroll-marker__node::before,
-    [data-pop] .scroll-marker__node::after {
+    [data-pop] .scroll-marker__node::after,
+    .scroll-marker__ruler--flash[data-pop],
+    .scroll-marker__beacon[data-pop],
+    .scroll-marker__callout[data-pop] {
       animation: none;
     }
   }
