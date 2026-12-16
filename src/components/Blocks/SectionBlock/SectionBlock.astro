@@ -9,12 +9,17 @@ import Section from "~/components/Section.astro";
 import SectionHeader from "~/components/SectionHeader.astro";
 import SectionTitle from "~/components/SectionTitle.astro";
 import SectionContent from "~/components/SectionContent.astro";
+import SectionActions from "~/components/SectionActions.astro";
+import Button from "~/components/Button.astro";
+import { resolveLink } from "~/datocms/entries";
 
 type Props = {
   block: SectionBlockFragment;
 };
 
 const { block } = Astro.props;
+
+const links = (await Promise.all(block.links.map(resolveLink))).filter((link) => link !== undefined);
 ---
 
 <Section>
@@ -30,6 +35,17 @@ const { block } = Astro.props;
       <SectionContent>
         <StructuredText data={block.content as CdaStructuredTextValue} />
       </SectionContent>
+    )
+  }
+  {
+    links.length > 0 && (
+      <SectionActions>
+        {links.map((link) => (
+          <Button as="a" variant="secondary" icon={link.icon} href={link.href}>
+            {link.label}
+          </Button>
+        ))}
+      </SectionActions>
     )
   }
 </Section>

@@ -5,6 +5,10 @@ import Section from "~/components/Section.astro";
 import SectionContent from "~/components/SectionContent.astro";
 import SectionHeader from "~/components/SectionHeader.astro";
 import SectionTitle from "~/components/SectionTitle.astro";
+import SectionActions from "~/components/SectionActions.astro";
+import Button from "~/components/Button.astro";
+import { getContactFormPath } from "~/datocms/entries";
+import { getLocale } from "~/i18n";
 
 type Props = {
   block: CtaBlockFragment;
@@ -12,6 +16,7 @@ type Props = {
 
 const { block } = Astro.props;
 const titleId = sectionId(Astro.locals, block.title);
+const contactPath = block.label ? await getContactFormPath(getLocale()) : undefined;
 ---
 
 <Section aria-labelledby={titleId}>
@@ -23,6 +28,15 @@ const titleId = sectionId(Astro.locals, block.title);
       <SectionContent>
         <p class="cta__text">{block.text}</p>
       </SectionContent>
+    )
+  }
+  {
+    contactPath && (
+      <SectionActions>
+        <Button as="a" icon="envelope" href={contactPath}>
+          {block.label}
+        </Button>
+      </SectionActions>
     )
   }
 </Section>
