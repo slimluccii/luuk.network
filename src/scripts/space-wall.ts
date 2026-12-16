@@ -112,7 +112,7 @@ void main() {
   float diffuse = max(dot(n, l), 0.0);
   float glint = pow(max(dot(n, normalize(l + vec3(0, 0, 1))), 0.0), 48.0);
   vec3 stone = vec3(0.070, 0.078, 0.095);
-  vec3 gold = vec3(1.0, 0.80, 0.50);
+  vec3 gold = vec3(1.0, 0.82, 0.40);
   vec3 albedo = mix(stone, gold * 0.3, t.b);
   vec3 color = albedo * diffuse * fall * 1.1 * t.a;
   color += glint * fall * mix(vec3(0.2, 0.21, 0.24), gold * 0.8, t.b) * (0.2 + t.b);
