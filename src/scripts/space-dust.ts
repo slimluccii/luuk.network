@@ -36,6 +36,8 @@ const LIGHT_RADIUS = 0.25;
 // scales with the focal length squared, capped so large screens stay smooth.
 const PROTOTYPE_GRAINS = 1600;
 const PROTOTYPE_FOCAL = 264;
+// Just under a 60 Hz frame, so a 60 Hz screen never skips one.
+const MIN_FRAME = 14;
 const MIN_GRAINS = 1200;
 const MAX_GRAINS = 8000;
 // Motes: a few large, out-of-focus grains just in front of the viewer, drawn over the page.
@@ -285,6 +287,12 @@ export function startSpaceDust(
   let frame = 0;
 
   function step(now: number) {
+    // The motion is slow, so sixty frames a second is plenty: on faster screens every other frame is
+    // skipped, which halves the work of moving thousands of grains.
+    if (now - last < MIN_FRAME) {
+      frame = requestAnimationFrame(step);
+      return;
+    }
     const realDelta = Math.min(0.05, (now - last) / 1000);
     last = now;
     const dt = paused ? 0 : realDelta / SLOWDOWN;
