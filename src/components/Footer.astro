@@ -1,5 +1,5 @@
 ---
-import Logo from "~/components/Logo.astro";
+import Seal from "~/components/Seal.astro";
 import type { MenuItem } from "~/datocms/menu";
 import { socialLinks } from "~/data/contact";
 import { pageMetrics } from "~/data/page-metrics";
@@ -15,7 +15,7 @@ const { items } = Astro.props;
 <footer id="footer" class="footer">
   <h2 class="sr-only">{t("site_footer")}</h2>
 
-  <Logo class="footer__logo" />
+  <Seal class="footer__logo" aria-hidden="true" />
 
   <div class="footer__about">
     <p>{t("footer_about")}</p>
@@ -117,8 +117,9 @@ const { items } = Astro.props;
     }
   }
 
+  /* Large enough for the twelve signs to read. */
   .footer__logo {
-    block-size: 4.875rem;
+    block-size: 11rem;
 
     @container (width > 500px) {
       grid-column: 1 / -1;

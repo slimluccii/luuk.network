@@ -47,7 +47,25 @@ function toEntries(locale: string, result: LoaderQuery) {
 
   // Global favicon tags, prepended to every page's SEO meta tags so
   // the page <Seo> renders them in one pass.
-  const favicon = _site.faviconMetaTags;
+  // DatoCMS's own tags point at rasterized copies. An SVG favicon is also linked as it is, last,
+  // so browsers that take SVG icons get the file itself, whose styles follow the color scheme.
+  const favicon = [
+    ..._site.faviconMetaTags,
+    ...(_site.favicon?.mimeType === "image/svg+xml"
+      ? [
+          {
+            tag: "link",
+            attributes: {
+              rel: "icon",
+              type: "image/svg+xml",
+              sizes: "any",
+              href: _site.favicon.url,
+            },
+            content: null,
+          },
+        ]
+      : []),
+  ];
 
   const pageById = new Map(allPages.map((p) => [p.id, p]));
   const indexByCollection = buildIndexMap(allRoutes);

@@ -1,5 +1,9 @@
 query Loader($locale: SiteLocale, $fallbackLocales: [SiteLocale!]) {
   _site {
+    favicon {
+      url
+      mimeType
+    }
     faviconMetaTags {
       tag
       attributes

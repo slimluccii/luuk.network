@@ -1,0 +1,121 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"svg">;
+
+const { class: className, ...props } = Astro.props;
+
+// The full mark: a sun with a keyhole at its core, inside a personal zodiac. Every part stands
+// for something, which is the point of it, so the meanings are recorded here.
+// - Sun: the name Luuk, from Lucas, usually traced to the Latin lucere, to shine.
+// - Keyhole: digital sovereignty.
+// - Twelve signs: see SIGNS.
+// - 52 ticks on the rim: Almere lies at 52 degrees north.
+// - Every fourth tick is longer or shorter: LUUK in Morse, thirteen elements times four.
+const TAU = Math.PI * 2;
+const TOP = -Math.PI / 2;
+const round = (n: number) => Math.round(n * 10) / 10;
+const point = (angle: number, r: number) => `${round(Math.cos(angle) * r)} ${round(Math.sin(angle) * r)}`;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+const RIM = 84;
+const BAND = 70;
+const STAR = 54;
+
+const MORSE = ".-.." + "..-" + "..-" + "-.-";
+const ticks = range(52)
+  .map((i) => {
+    const angle = TOP + (i / 52) * TAU;
+    const length = i % 4 === 0 ? (MORSE[i / 4] === "-" ? 12 : 7.5) : 3.5;
+    return `M${point(angle, RIM)}L${point(angle, RIM + length)}`;
+  })
+  .join("");
+
+// Clockwise from the top, each drawn in a 16-unit box and turned to face outward.
+const wheel =
+  "M6.5 0A6.5 6.5 0 1 1 -6.5 0A6.5 6.5 0 1 1 6.5 0M1.5 0A1.5 1.5 0 1 1 -1.5 0A1.5 1.5 0 1 1 1.5 0" +
+  range(5)
+    .map((k) => `M${point(TOP + (k / 5) * TAU, 1.5)}L${point(TOP + (k / 5) * TAU, 6.5)}`)
+    .join("");
+const SIGNS = [
+  // Arrow with a crossbar: Sagittarius.
+  "M0 7V-7M-4 -3L0 -7L4 -3M-3 3H3",
+  // Wine glass.
+  "M-4.5 -7H4.5C4.5 -1 2.5 1 0 1C-2.5 1 -4.5 -1 -4.5 -7ZM0 1V7M-3.5 7H3.5",
+  // Frying pan: cooking.
+  "M3 1A5 5 0 1 1 -7 1A5 5 0 1 1 3 1M2.4 -1.6L8 -5",
+  // Leaf: the climate.
+  "M0 7V-1M0 -7C6 -5 6 3 0 5C-6 3 -6 -5 0 -7Z",
+  // Scales: fairness.
+  "M0 -7V7M-4 7H4M-6 -5H6M-6 -5L-8 1H-4ZM6 -5L4 1H8Z",
+  // Shield: sovereignty.
+  "M-5.5 -6.5H5.5V0C5.5 4 2.5 6 0 7.5C-2.5 6 -5.5 4 -5.5 0Z",
+  // Cat: Sam.
+  "M-6 1L-5.5 -6L-2 -3H2L5.5 -6L6 1A6 5.5 0 0 1 -6 1Z",
+  // Wheel: cars.
+  wheel,
+  // Hammer: building things by hand.
+  "M-6 -6H3V-2H-6ZM-1 -2V7M3 -6Q6 -6 6 -3",
+  // Waves: Almere, land won from the sea.
+  "M-7 -3Q-3.5 -6 0 -3T7 -3M-7 2Q-3.5 -1 0 2T7 2",
+  // Coffee.
+  "M-6 -1H4V3A4 4 0 0 1 0 7H-2A4 4 0 0 1 -6 3ZM4 0H6.5V3.5H4M-3 -4Q-4.5 -6 -3 -8M0 -4Q-1.5 -6 0 -8",
+  // Beer.
+  "M-5 -5H3V7H-5ZM3 -2H6V4H3M-5 -5Q-3 -8 -1 -6Q1 -8 3 -5",
+];
+
+// The twelve-point star of the hero dial, skipping five points each chord.
+const star = range(12)
+  .map((i) => `M${point(TOP + (i / 12) * TAU, STAR)}L${point(TOP + ((i + 5) / 12) * TAU, STAR)}`)
+  .join("");
+const starPoints = range(12).map((i) => point(TOP + (i / 12) * TAU, STAR).split(" "));
+
+const rays = range(16)
+  .map((i) => {
+    const angle = TOP + (i / 16) * TAU;
+    return `M${point(angle, 22)}L${point(angle, i % 2 === 0 ? 36 : 30)}`;
+  })
+  .join("");
+---
+
+<svg
+  {...props}
+  class:list={["seal", className]}
+  viewBox="-98 -98 196 196"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle r={RIM} stroke-width="1.8"></circle>
+  <path d={ticks} stroke-width="0.9"></path>
+  <circle r="56" stroke-width="0.8" stroke-dasharray="1.6 2.4"></circle>
+  {SIGNS.map((d, i) => <path d={d} stroke-width="1.2" transform={`rotate(${i * 30}) translate(0 ${-BAND})`} />)}
+  <path d={star} stroke-width="0.6"></path>
+  {starPoints.map(([cx, cy]) => <circle cx={cx} cy={cy} r="1.6" fill="currentColor" stroke="none" />)}
+  {/* The sun sits in front of the star, in the highlight color. */}
+  <g class="seal__sun">
+    <circle class="seal__disc" r="38" stroke="none"></circle>
+    <circle r="16" stroke-width="2.4"></circle>
+    <path d={rays} stroke-width="1.6"></path>
+    <circle cy="-3" r="5" fill="currentColor" stroke="none"></circle>
+    <path d="M-2.4 0L-4.6 10H4.6L2.4 0Z" fill="currentColor" stroke-width="1"></path>
+  </g>
+</svg>
+
+<style>
+  .seal {
+    display: block;
+    inline-size: auto;
+    overflow: visible;
+  }
+
+  .seal__sun {
+    color: var(--color-brand-highlight);
+  }
+
+  /* Hides the star's chords behind the sun. */
+  .seal__disc {
+    fill: var(--color-surface-canvas);
+  }
+</style>
