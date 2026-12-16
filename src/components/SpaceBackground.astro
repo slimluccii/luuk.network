@@ -2,6 +2,8 @@
 ---
 
 <canvas class="space-background" aria-hidden="true"></canvas>
+{/* A few out-of-focus motes in front of the page, the nearest layer of the same scene. */}
+<canvas class="space-foreground" aria-hidden="true"></canvas>
 
 <script>
   import { startSpaceDust } from "~/scripts/space-dust";
@@ -12,22 +14,30 @@
   } from "~/scripts/motion-preference";
 
   const canvas = document.querySelector<HTMLCanvasElement>(".space-background");
-  const dust = canvas ? startSpaceDust(canvas, isMotionPaused()) : undefined;
+  const foreground = document.querySelector<HTMLCanvasElement>(".space-foreground") ?? undefined;
+  const dust = canvas ? startSpaceDust(canvas, isMotionPaused(), foreground) : undefined;
   if (dust) {
     onMotionPausedChange((paused) => dust.setPaused(paused));
     markMotionAvailable();
   } else {
     canvas?.remove();
+    foreground?.remove();
   }
 </script>
 
 <style>
-  .space-background {
+  .space-background,
+  .space-foreground {
     position: fixed;
     z-index: -1;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
     pointer-events: none;
+  }
+
+  /* Over the content and the header, under the menu and skip links. */
+  .space-foreground {
+    z-index: 2;
   }
 </style>

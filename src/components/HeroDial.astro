@@ -204,8 +204,8 @@ const outerDots = range(4).map((row) =>
     perspective: 1600px;
     color: var(--color-brand-highlight);
     pointer-events: none;
-    /* The far side (bottom) is dimmer, like the depth fade in the design. */
-    mask-image: linear-gradient(to bottom, #000 35%, rgb(0 0 0 / 0.45));
+    /* The far side (bottom) is dimmer, like the depth fade in the design, and fades further into the haze. */
+    mask-image: linear-gradient(to bottom, #000 30%, rgb(0 0 0 / 0.3));
   }
 
   /* Depth of field in three steps. Focus falls off away from a diagonal band through the centre and
