@@ -26,6 +26,9 @@ const { block } = Astro.props;
 <style>
   .hero-block {
     display: grid;
+    /* Most of the first screen, so the next section starts below the fold, as in the design. */
+    min-block-size: calc(100svh - var(--header-block-size) - var(--spacing-size-xl));
+    align-content: start;
     gap: var(--spacing-size-l);
     /* The whitespace above the heading in the design, scaled down with the column on small screens. */
     padding: min(10rem, 20cqi) var(--spacing-size-l) 0;
