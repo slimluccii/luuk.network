@@ -26,10 +26,10 @@ const { items, currentPageTitle } = Astro.props;
   </div>
 </nav>
 {/* #page is the sticky anchor in <Base>, so closing without JS keeps the scroll position. */}
-<Button as="a" variant="primary" class="menu__close" href="#page" icon="xmark" iconOnly>
+<Button as="a" class="menu__close" href="#page" icon="xmark" iconOnly>
   {t("close")}
 </Button>
-<Button as="a" variant="primary" class="menu__trigger" href="#navigation" icon="bars" iconOnly>
+<Button as="a" class="menu__trigger" href="#navigation" icon="bars" iconOnly>
   {t("menu")}
 </Button>
 
