@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { edgeLocation, measurePage } from "./page-metrics";
+import { edgeLocation, formatBytes, measurePage } from "./page-metrics";
 
 const navigation = { encodedBodySize: 20_000, fetchStart: 2, requestStart: 10, responseStart: 158 };
 
@@ -45,5 +45,14 @@ describe("measurePage", () => {
     expect(edgeLocation(withEdge)).toBe("Amsterdam");
     expect(measurePage(withEdge, []).edge).toBe("Amsterdam");
     expect(edgeLocation(navigation)).toBeUndefined();
+  });
+});
+
+describe("formatBytes", () => {
+  it("shows kilobytes below a million bytes and megabytes from there", () => {
+    expect(formatBytes(13_600, "en")).toBe("13.6 kB");
+    expect(formatBytes(999_949, "en")).toBe("999.9 kB");
+    expect(formatBytes(1_000_000, "en")).toBe("1 MB");
+    expect(formatBytes(2_540_000, "nl")).toBe("2,5 MB");
   });
 });
