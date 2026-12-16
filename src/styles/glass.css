@@ -14,9 +14,9 @@
   --glass-fill: color-mix(in oklch, var(--color-surface-control) 40%, transparent);
   --glass-depth: inset 0 -2px 6px rgb(0 0 0 / 0.25);
   --glass-drop: 0 0 #0000;
-  --glass-edge-light: 0.3;
-  --glass-edge: 0;
-  --glass-edge-shade: 0.1;
+  --glass-edge-light: 0.5;
+  --glass-edge: 0.09;
+  --glass-edge-shade: 0.25;
 
   -webkit-backdrop-filter: blur(12px) saturate(1.6);
   backdrop-filter: blur(12px) saturate(1.6);
