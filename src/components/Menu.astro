@@ -164,6 +164,8 @@ const { items, currentPageTitle } = Astro.props;
       --logo-size: 3rem;
 
       gap: var(--spacing-size-l);
+      /* Opaque, so the dust behind the page does not show through the open menu. */
+      background-color: var(--color-surface-canvas);
       border-inline-end: 1px solid color-mix(in srgb, currentColor 12%, transparent);
       padding: var(--spacing-size-l);
       inline-size: var(--menu-width);
@@ -194,7 +196,8 @@ const { items, currentPageTitle } = Astro.props;
     }
 
     :global(.js-enabled) .menu {
-      z-index: 1;
+      /* Above the foreground motes, which float over the page at 2. */
+      z-index: 3;
       translate: -100% 0;
       visibility: hidden;
     }
