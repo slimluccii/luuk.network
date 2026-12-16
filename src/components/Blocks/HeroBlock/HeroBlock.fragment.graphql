@@ -1,14 +1,6 @@
 fragment HeroBlock on HeroBlockRecord {
-  title
+  heading {
+    value
+  }
   description
-  coverImage {
-    responsiveImage(imgixParams: { ar: "16:9", fit: crop, w: 1600 }) {
-      ...ResponsiveImage
-    }
-  }
-  subjectImage {
-    responsiveImage(imgixParams: { w: 600, h: 600, fit: crop }) {
-      ...ResponsiveImage
-    }
-  }
 }
