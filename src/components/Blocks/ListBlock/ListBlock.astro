@@ -1,5 +1,7 @@
 ---
+import type { ComponentProps } from "astro/types";
 import { getCollection } from "astro:content";
+import { Image } from "@datocms/astro";
 import type { ListBlockFragment } from "~/generated/datocms";
 import Section from "~/components/Section.astro";
 import EntryList from "~/components/EntryList.astro";
@@ -25,7 +27,14 @@ type ItemData = {
   startDate?: string | null;
   endDate?: string | null;
   _firstPublishedAt?: string | null;
+  cover?: { responsiveImage?: ComponentProps<typeof Image>["data"] | null } | null;
+  category?: { name?: string | null } | null;
+  tags?: Array<{ name?: string | null }>;
+  technologies?: Array<{ name?: string | null }>;
 };
+
+const names = (list: Array<{ name?: string | null } | null | undefined> = []) =>
+  [...new Set(list.map((item) => item?.name).filter((name): name is string => !!name))];
 
 const items = (await getCollection("pages"))
   .map((entry) => entry.data as ItemData)
@@ -43,6 +52,9 @@ const entries = items.map((data) => ({
     : data._firstPublishedAt
       ? d(data._firstPublishedAt, { day: "numeric", month: "long", year: "numeric" })
       : undefined,
+  cover: data.cover?.responsiveImage ?? undefined,
+  // A post is filed under a category and tags, a project is built with technologies.
+  tags: names([data.category, ...(data.tags ?? []), ...(data.technologies ?? [])]),
 }));
 ---
 

@@ -1,11 +1,17 @@
 ---
+import type { ComponentProps } from "astro/types";
+import { Image } from "@datocms/astro";
 import LinkArea from "~/components/LinkArea.astro";
+import CornerArrow from "~/components/CornerArrow.astro";
+import TagList from "~/components/TagList.astro";
 
 type Entry = {
   href: string;
   title: string;
   description?: string;
   meta?: string;
+  tags?: string[];
+  cover?: ComponentProps<typeof Image>["data"];
 };
 
 interface Props {
@@ -17,20 +23,34 @@ const { entries, headingLevel = 2 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 ---
 
+{/* The entries as glass cards, newest first. */}
 <ul class="entry-list">
   {
-    entries.map(({ href, title, description, meta }) => (
+    entries.map(({ href, title, description, meta, tags, cover }) => (
       <li>
-        <LinkArea class="entry">
-          <hgroup class="entry__header">
-            {meta && <p class="entry__meta">{meta}</p>}
-            <Heading class="entry__title">
-              <a class="entry__link link-plain" href={href}>
-                {title}
-              </a>
-            </Heading>
-          </hgroup>
-          {description && <p class="entry__description">{description}</p>}
+        <LinkArea class:list={["entry", "glass", { "entry--cover": cover }]}>
+          <CornerArrow />
+          {cover && (
+            <div class="entry__cover">
+              <Image
+                data={cover}
+                sizes="(width > 700px) 300px, 100vw"
+                imgStyle={{ width: "100%", height: "100%", objectFit: "cover", maxWidth: "none" }}
+              />
+            </div>
+          )}
+          <div class="entry__body">
+            <hgroup class="entry__header">
+              {meta && <p class="entry__meta">{meta}</p>}
+              <Heading class="entry__title">
+                <a class="entry__link link-plain" href={href}>
+                  {title}
+                </a>
+              </Heading>
+            </hgroup>
+            {description && <p class="entry__description">{description}</p>}
+            {tags && tags.length > 0 && <TagList class="entry__tags" tags={tags} />}
+          </div>
         </LinkArea>
       </li>
     ))
@@ -41,16 +61,73 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
   .entry-list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-size-xl);
+    gap: var(--spacing-size-l);
     margin: 0;
     padding: 0;
     list-style: none;
+    container-type: inline-size;
   }
 
   .entry {
+    --glass-fill: color-mix(in oklch, var(--color-surface-card) 55%, transparent);
+    --glass-depth: inset 0 -6px 16px rgb(0 0 0 / 0.25);
+
+    display: grid;
+    position: relative;
+    border-radius: var(--spacing-size-m);
+    overflow: hidden;
+
+    /* On hover a gold light falls in from the corner with the icon, as on the carousel's cards. */
+    &::after {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--motion-transition) ease;
+      background: radial-gradient(
+        circle at 100% 0,
+        color-mix(in srgb, var(--color-brand-primary) 22%, transparent),
+        transparent 45%
+      );
+      pointer-events: none;
+      content: "";
+    }
+
+    &:hover::after,
+    &:focus-within::after {
+      opacity: 1;
+    }
+  }
+
+  /* With a cover: beside the text when there is room, above it when there is not. */
+  @container (width > 34rem) {
+    .entry--cover {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    /* Beside the text the cover fills the card's height, cropped rather than letterboxed. */
+    .entry--cover .entry__cover {
+      aspect-ratio: auto;
+      min-block-size: 100%;
+    }
+  }
+
+  .entry__cover {
+    aspect-ratio: 16 / 9;
+
+    :global(picture) {
+      display: block;
+      block-size: 100%;
+    }
+  }
+
+  .entry__body {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: var(--spacing-size-xs);
+    /* Room on the right for the corner arrow. */
+    padding: var(--spacing-size-m) calc(var(--spacing-size-m) + 2rem) var(--spacing-size-m)
+      var(--spacing-size-m);
   }
 
   .entry__header {
@@ -69,19 +146,25 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
     text-decoration-line: none;
   }
 
-  .entry:hover .entry__link,
   .entry__link:focus-visible {
-    color: var(--color-brand-primary);
     text-decoration-line: underline;
   }
 
   .entry__description {
+    opacity: var(--opacity-muted);
     margin: 0;
   }
 
   .entry__meta {
     opacity: var(--opacity-muted);
     margin: 0;
+    font-size: var(--typography-scale-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .entry__tags {
+    margin-block-start: var(--spacing-size-xxs);
     font-size: var(--typography-scale-caption);
   }
 </style>
