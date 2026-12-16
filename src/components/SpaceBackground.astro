@@ -1,12 +1,17 @@
 ---
+import { wallStylesFor } from "~/utils/wall-styles";
+
+const wallStyles = wallStylesFor(Astro.url.pathname);
 ---
 
-<canvas class="space-background" aria-hidden="true"></canvas>
+<canvas class="space-background" aria-hidden="true" data-wall-styles={wallStyles.join(" ")}></canvas>
 {/* A few out-of-focus motes in front of the page, the nearest layer of the same scene. */}
 <canvas class="space-foreground" aria-hidden="true"></canvas>
 
 <script>
   import { startSpaceDust } from "~/scripts/space-dust";
+  import type { WallPanel } from "~/scripts/space-wall";
+  import type { WallStyle } from "~/scripts/wall-ornaments";
   import {
     isMotionPaused,
     markMotionAvailable,
@@ -19,6 +24,20 @@
   if (dust) {
     onMotionPausedChange((paused) => dust.setPaused(paused));
     markMotionAvailable();
+
+    // One carving per section, changing as its heading reaches the middle of the screen. The hero
+    // above the first heading has none, so the wall only appears once the dial has scrolled away.
+    const styles = (canvas!.dataset.wallStyles ?? "").split(" ").filter(Boolean) as WallStyle[];
+    const panels = (): WallPanel[] =>
+      [...document.querySelectorAll<HTMLElement>("main h2")].map((heading, i) => ({
+        top: heading.getBoundingClientRect().top + scrollY,
+        style: styles[i % styles.length],
+      }));
+    let pending = 0;
+    new ResizeObserver(() => {
+      clearTimeout(pending);
+      pending = window.setTimeout(() => dust.setWall(panels()), 200);
+    }).observe(document.body);
   } else {
     canvas?.remove();
     foreground?.remove();
