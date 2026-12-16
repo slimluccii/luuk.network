@@ -60,7 +60,10 @@ const { items } = Astro.props;
     </div>
   </div>
 
-  {/* Filled in by the script below with what this visit cost; hidden until then, and without scripts. */}
+  {
+    /* What this visit cost, filled in by the script below. Hidden without scripts; with them it
+       shows placeholders at once and the numbers after the page has loaded. */
+  }
   <dl class="footer__metrics" hidden data-page-metrics>
     <div>
       <dt>HTML</dt>
@@ -74,6 +77,10 @@ const { items } = Astro.props;
       <dt>JS</dt>
       <dd data-metric="js"></dd>
     </div>
+    <div hidden data-metric-edge>
+      <dt>{t("metric_edge")}</dt>
+      <dd data-metric="edge"></dd>
+    </div>
     <div>
       <dt>{t("metric_response")}</dt>
       <dd data-metric="response"></dd>
@@ -82,33 +89,54 @@ const { items } = Astro.props;
 </footer>
 
 <script>
-  import { measurePage } from "~/scripts/page-metrics";
+  import { edgeLocation, measurePage } from "~/scripts/page-metrics";
 
   const bar = document.querySelector<HTMLElement>("[data-page-metrics]");
   const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
 
-  // After the load event, so the response has ended and its size is known.
-  const show = () => {
-    if (!bar || !navigation) return;
-    const metrics = measurePage(navigation, performance.getEntriesByType("resource") as PerformanceResourceTiming[]);
-    const locale = document.documentElement.lang;
-    const kilobytes = new Intl.NumberFormat(locale, { style: "unit", unit: "kilobyte", maximumFractionDigits: 1 });
-    const milliseconds = new Intl.NumberFormat(locale, { style: "unit", unit: "millisecond", maximumFractionDigits: 0 });
-    const text = {
-      html: kilobytes.format(metrics.html / 1000),
-      css: kilobytes.format(metrics.css / 1000),
-      js: kilobytes.format(metrics.js / 1000),
-      response: milliseconds.format(metrics.response),
-    };
-    for (const [key, value] of Object.entries(text)) {
+  if (bar && navigation) {
+    const fill = (key: string, value: string) => {
       const cell = bar.querySelector(`[data-metric="${key}"]`);
       if (cell) cell.textContent = value;
-    }
-    bar.hidden = false;
-  };
+    };
 
-  if (document.readyState === "complete") setTimeout(show);
-  else addEventListener("load", () => setTimeout(show), { once: true });
+    // The edge location comes with the response headers, so it is known now; without it there is
+    // nothing to say, and its place stays hidden.
+    const edge = edgeLocation(navigation);
+    if (edge) {
+      bar.querySelector<HTMLElement>("[data-metric-edge]")!.hidden = false;
+      fill("edge", edge);
+    }
+    bar.setAttribute("aria-busy", "true");
+    bar.hidden = false;
+
+    // After the load event, so the response has ended and its size is known.
+    const show = () => {
+      const metrics = measurePage(
+        navigation,
+        performance.getEntriesByType("resource") as PerformanceResourceTiming[],
+      );
+      const locale = document.documentElement.lang;
+      const kilobytes = new Intl.NumberFormat(locale, {
+        style: "unit",
+        unit: "kilobyte",
+        maximumFractionDigits: 1,
+      });
+      const milliseconds = new Intl.NumberFormat(locale, {
+        style: "unit",
+        unit: "millisecond",
+        maximumFractionDigits: 0,
+      });
+      fill("html", kilobytes.format(metrics.html / 1000));
+      fill("css", kilobytes.format(metrics.css / 1000));
+      fill("js", kilobytes.format(metrics.js / 1000));
+      fill("response", milliseconds.format(metrics.response));
+      bar.removeAttribute("aria-busy");
+    };
+
+    if (document.readyState === "complete") setTimeout(show);
+    else addEventListener("load", () => setTimeout(show), { once: true });
+  }
 </script>
 
 <style>
@@ -219,6 +247,44 @@ const { items } = Astro.props;
 
     dd {
       margin: 0;
+    }
+
+    /* Until its number is in, a value is a soft bar of about its width with a light passing over. */
+    dd:empty {
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+          100deg,
+          transparent 30%,
+          color-mix(in srgb, currentColor 22%, transparent) 50%,
+          transparent 70%
+        )
+        0 0 / 200% 100%,
+        color-mix(in srgb, currentColor 12%, transparent);
+      inline-size: 5ch;
+      block-size: 0.8em;
+      align-self: center;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: footer-metric-shimmer 1.4s linear infinite;
+      }
+    }
+
+    [hidden] {
+      display: none;
+    }
+  }
+
+  @keyframes footer-metric-shimmer {
+    from {
+      background-position:
+        100% 0,
+        0 0;
+    }
+
+    to {
+      background-position:
+        -100% 0,
+        0 0;
     }
   }
 </style>

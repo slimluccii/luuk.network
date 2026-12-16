@@ -7,7 +7,7 @@
 type NavigationEntry = Pick<
   PerformanceNavigationTiming,
   "encodedBodySize" | "requestStart" | "responseStart" | "fetchStart"
->;
+> & { serverTiming?: ReadonlyArray<Pick<PerformanceServerTiming, "name" | "description">> };
 type ResourceEntry = Pick<PerformanceResourceTiming, "name" | "initiatorType" | "encodedBodySize">;
 
 export type PageMetrics = {
@@ -17,7 +17,18 @@ export type PageMetrics = {
   js: number;
   /** Milliseconds between asking for the page and its first byte. */
   response: number;
+  /** Where the edge server that answered is, when the host says so. */
+  edge?: string;
 };
+
+/**
+ * The edge location, which only the server knows. It reads a Server-Timing entry named "edge" from
+ * the page's own response, e.g. `Server-Timing: edge;desc="Amsterdam"`. Known as soon as the
+ * response headers are in, so before the sizes are.
+ */
+export function edgeLocation(navigation: NavigationEntry) {
+  return navigation.serverTiming?.find((entry) => entry.name === "edge")?.description || undefined;
+}
 
 const path = (url: string) => url.split(/[?#]/)[0];
 const isStyle = (entry: ResourceEntry) => path(entry.name).endsWith(".css");
@@ -34,5 +45,6 @@ export function measurePage(navigation: NavigationEntry, resources: ResourceEntr
     css: sum(resources.filter(isStyle)),
     js: sum(resources.filter((entry) => !isStyle(entry) && isScript(entry))),
     response: Math.max(0, navigation.responseStart - asked),
+    edge: edgeLocation(navigation),
   };
 }
