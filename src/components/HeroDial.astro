@@ -233,14 +233,16 @@ const outerDots = range(4).map((row) =>
 
   /* In between: neither in focus nor far out (the far and sharp shares never overlap). */
   .hero-dial__layer--mid {
-    filter: blur(1.2px);
+    --dial-blur: 1.2px;
+
     mask-image: var(--band-not-far), var(--lens-not-far), var(--band-not-sharp), var(--lens-not-sharp);
     mask-composite: intersect, intersect, add, add;
   }
 
   /* Far out of focus: outside the band or outside the ellipse. */
   .hero-dial__layer--far {
-    filter: blur(3px);
+    --dial-blur: 3px;
+
     mask-image: var(--band-far), var(--lens-far);
   }
 
@@ -251,6 +253,10 @@ const outerDots = range(4).map((row) =>
     block-size: auto;
     overflow: visible;
     transform: rotateZ(-14deg) rotateX(-49deg) rotateZ(var(--dial-spin));
+    /* The blur sits on the drawing itself, before the tilt and spin, so the browser can blur it once
+       and only turn the result; blurred on the layer around it, it was redone every frame. */
+    filter: blur(var(--dial-blur, 0));
+    will-change: transform;
 
     /* Line widths stay in screen pixels whatever size the dial is drawn at. */
     & :global(*) {
