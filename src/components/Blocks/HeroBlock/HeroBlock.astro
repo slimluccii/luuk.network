@@ -1,10 +1,10 @@
 ---
 import type { HeroBlockFragment } from "~/generated/datocms";
-import Hero from "~/components/Hero.astro";
-import HeroCover from "~/components/HeroCover.astro";
-import HeroSubject from "~/components/HeroSubject.astro";
-import HeroTitle from "~/components/HeroTitle.astro";
-import ContactMenu from "~/components/ContactMenu.astro";
+import {
+  StructuredText,
+  type CdaStructuredTextValue,
+} from "@datocms/astro/StructuredText/WithoutSyntaxHighlighting";
+import Unwrapped from "./Unwrapped.astro";
 
 type Props = {
   block: HeroBlockFragment;
@@ -13,18 +13,39 @@ type Props = {
 const { block } = Astro.props;
 ---
 
-<Hero>
-  {
-    block.coverImage?.responsiveImage && (
-      <HeroCover slot="cover" src={block.coverImage.responsiveImage} />
-    )
+<div class="hero-block">
+  <h1 class="hero-block__heading">
+    <StructuredText
+      data={block.heading as CdaStructuredTextValue}
+      nodeOverrides={{ paragraph: Unwrapped }}
+    />
+  </h1>
+  {block.description && <p class="hero-block__lead">{block.description}</p>}
+</div>
+
+<style>
+  .hero-block {
+    display: grid;
+    gap: var(--spacing-size-l);
+    /* The whitespace above the heading in the design, scaled down with the column on small screens. */
+    padding: min(10rem, 20cqi) var(--spacing-size-l) 0;
+
+    @container (width > 500px) {
+      grid-template-columns: 1fr 1fr;
+    }
   }
-  {
-    block.subjectImage?.responsiveImage && (
-      <HeroSubject slot="subject" src={block.subjectImage.responsiveImage} />
-    )
+
+  .hero-block__heading {
+    grid-column: 1 / -1;
+    margin: 0;
+    /* Capped by the column width, so the two lines from the design hold from 800px down. */
+    font-size: min(var(--typography-scale-hero), 9.25cqi);
+    line-height: 0.9;
+    letter-spacing: -0.054em;
   }
-  <ContactMenu slot="action" />
-  <HeroTitle>{block.title}</HeroTitle>
-  <p>{block.description}</p>
-</Hero>
+
+  .hero-block__lead {
+    margin: 0;
+    line-height: 1.6;
+  }
+</style>
