@@ -1,0 +1,395 @@
+/**
+ * Fine space dust you drift through, with invisible black holes that lens the
+ * dust behind them and a light that follows the pointer.
+ *
+ * Every rhythm derives from one anchor, a 10 s flutter, through Kolmogorov
+ * scaling (period ∝ size^⅔) with sizes a factor φ⁴ apart: flutter 10 s,
+ * vortex 36 s, route bend 58 s, currents 130 s. The whole simulation then
+ * runs φ² slower. Orientations and phases follow the golden angle, so the
+ * grains never clump and the motion never visibly loops.
+ */
+
+const TAU = Math.PI * 2;
+const PHI = (1 + Math.sqrt(5)) / 2;
+const GOLDEN_ANGLE = TAU * (1 - 1 / PHI);
+const SLOWDOWN = PHI ** 2;
+
+const SCALE_VORTEX = PHI ** -4;
+const SCALE_FLUTTER = PHI ** -8;
+const PERIOD_FLUTTER = 10;
+const PERIOD_VORTEX = PERIOD_FLUTTER * (SCALE_VORTEX / SCALE_FLUTTER) ** (2 / 3);
+const PERIOD_CURRENTS = PERIOD_FLUTTER * (1 / SCALE_FLUTTER) ** (2 / 3);
+const PERIOD_BEND = PERIOD_VORTEX * PHI;
+
+const CURRENT_SIZE = 3.2;
+const CURRENT_SPEED = CURRENT_SIZE / PERIOD_CURRENTS;
+const VORTEX_SPEED = ((CURRENT_SIZE * SCALE_VORTEX) / PERIOD_VORTEX) * 1.6;
+const FLUTTER_SIZE = (CURRENT_SIZE * SCALE_FLUTTER) / 2;
+const FLIGHT_SPEED = 0.06;
+const BEND = 0.45;
+const LENS_STRENGTH = 0.048;
+const LIGHT_RADIUS = 0.25;
+// Grains per screen stay as in the 680×440 prototype (1600 grains): the count
+// scales with the focal length squared, capped so large screens stay smooth.
+const PROTOTYPE_GRAINS = 1600;
+const PROTOTYPE_FOCAL = 264;
+const MIN_GRAINS = 1200;
+const MAX_GRAINS = 8000;
+
+type Grain = {
+  x: number;
+  y: number;
+  z: number;
+  brightness: number;
+  lit: number;
+  frequency: number;
+  phase: number;
+  phase2: number;
+  orientation: number;
+  round: boolean;
+  twinkle: number;
+};
+
+type Lens = { x: number; y: number; z: number; mass: number; spin: number };
+
+const random = (min: number, max: number) => min + Math.random() * (max - min);
+const smoothstep = (from: number, to: number, x: number) => {
+  const k = Math.max(0, Math.min(1, (x - from) / (to - from)));
+  return k * k * (3 - 2 * k);
+};
+
+const VERTEX_SHADER = `
+attribute vec2 aPosition;
+attribute vec4 aShape;
+uniform vec2 uResolution;
+uniform float uPixelRatio;
+varying vec4 vShape;
+void main() {
+  vec2 clip = aPosition / uResolution * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  gl_PointSize = (aShape.x * aShape.z + 1.0) * 2.0 * uPixelRatio;
+  vShape = aShape;
+}`;
+
+// aShape: radius, alpha, stretch, angle. Draws a soft ellipse inside the point sprite.
+const FRAGMENT_SHADER = `
+precision mediump float;
+varying vec4 vShape;
+uniform vec3 uColor;
+void main() {
+  float radius = vShape.x, stretch = vShape.z, angle = vShape.w;
+  vec2 p = (gl_PointCoord * 2.0 - 1.0) * (radius * stretch + 1.0);
+  vec2 q = vec2(cos(angle) * p.x + sin(angle) * p.y, -sin(angle) * p.x + cos(angle) * p.y);
+  float d = length(vec2(q.x / (radius * stretch), q.y / radius));
+  float alpha = vShape.y * clamp((1.0 - d) * max(radius, 0.5) + 0.5, 0.0, 1.0);
+  gl_FragColor = vec4(uColor * alpha, alpha);
+}`;
+
+function compile(gl: WebGLRenderingContext, type: number, source: string) {
+  const shader = gl.createShader(type)!;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  return shader;
+}
+
+export type SpaceDust = {
+  setPaused(paused: boolean): void;
+};
+
+export function startSpaceDust(canvas: HTMLCanvasElement, paused: boolean): SpaceDust | undefined {
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: true });
+  if (!gl) return undefined;
+
+  const program = gl.createProgram()!;
+  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER));
+  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
+  gl.useProgram(program);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  const position = gl.getAttribLocation(program, "aPosition");
+  const shape = gl.getAttribLocation(program, "aShape");
+  gl.enableVertexAttribArray(position);
+  gl.enableVertexAttribArray(shape);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 24, 0);
+  gl.vertexAttribPointer(shape, 4, gl.FLOAT, false, 24, 8);
+  const resolution = gl.getUniformLocation(program, "uResolution");
+  const pixelRatio = gl.getUniformLocation(program, "uPixelRatio");
+  const color = gl.getUniformLocation(program, "uColor");
+
+  // Two draw passes, far (cool) and near (white), so color needs no per-grain attribute.
+  const far = new Float32Array(MAX_GRAINS * 6);
+  const near = new Float32Array(MAX_GRAINS * 6);
+
+  let width = 0;
+  let height = 0;
+  let ratio = 1;
+  let grainCount = MIN_GRAINS;
+  function resize() {
+    ratio = Math.min(2, devicePixelRatio || 1);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    gl!.viewport(0, 0, canvas.width, canvas.height);
+    const focal = Math.min(width, height) * 0.6;
+    grainCount = Math.round(
+      Math.min(MAX_GRAINS, Math.max(MIN_GRAINS, PROTOTYPE_GRAINS * (focal / PROTOTYPE_FOCAL) ** 2)),
+    );
+  }
+
+  let headX = 0;
+  let headY = 0;
+  let headZ = 0;
+  let sequence = 0;
+  function grain(z?: number): Grain {
+    const i = sequence++;
+    return {
+      x: random(-1.9, 1.9) + headX,
+      y: random(-1.9, 1.9) + headY,
+      z: z ?? random(0.04, 1),
+      brightness: random(0.6, 1),
+      lit: 0,
+      frequency: (TAU / PERIOD_FLUTTER) * PHI ** (((i / PHI ** 2) % 1) - 0.5),
+      phase: i * GOLDEN_ANGLE,
+      phase2: i * GOLDEN_ANGLE * PHI,
+      orientation: i * GOLDEN_ANGLE,
+      round: (i * PHI) % 1 < 1 / PHI ** 2,
+      twinkle: i * GOLDEN_ANGLE * 0.5,
+    };
+  }
+  const grains: Grain[] = [];
+  const fillGrains = () => {
+    while (grains.length < grainCount) grains.push(grain());
+    grains.length = grainCount;
+  };
+  resize();
+  fillGrains();
+  new ResizeObserver(() => {
+    resize();
+    fillGrains();
+  }).observe(canvas);
+
+  let lensSequence = 0;
+  const lenses: Lens[] = [
+    { x: 0.35, y: -0.15, z: 0.9, mass: 1, spin: 1 },
+    { x: -0.5, y: 0.3, z: 1.5, mass: 1 / PHI, spin: -1 },
+  ];
+  function respawn(lens: Lens) {
+    const i = ++lensSequence;
+    lens.x = Math.cos(i * GOLDEN_ANGLE) * 0.6 + headX;
+    lens.y = Math.sin(i * GOLDEN_ANGLE) * 0.45 + headY;
+    lens.z = random(1.4, 1.9);
+    lens.mass = i % 2 ? 1 : 1 / PHI;
+    lens.spin = -lens.spin;
+  }
+
+  let pointerX = -1e4;
+  let pointerY = -1e4;
+  let pointerOn = 0;
+  let pointerTarget = 0;
+  addEventListener(
+    "pointermove",
+    (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      pointerTarget = 1;
+    },
+    { passive: true },
+  );
+  addEventListener(
+    "pointerdown",
+    (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      pointerTarget = 1;
+    },
+    { passive: true },
+  );
+  // A finger lifting, or a touch turning into a scroll, leaves the dust to glow out.
+  const release = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") pointerTarget = 0;
+  };
+  addEventListener("pointerup", release, { passive: true });
+  addEventListener("pointercancel", release, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => (pointerTarget = 0));
+
+  let time = 0;
+  let last = performance.now();
+  let frame = 0;
+
+  function step(now: number) {
+    const realDelta = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const dt = paused ? 0 : realDelta / SLOWDOWN;
+    time += dt;
+    pointerOn += (pointerTarget - pointerOn) * 0.04;
+
+    const focal = Math.min(width, height) * 0.6;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const flight = FLIGHT_SPEED * dt;
+    headZ += flight;
+
+    const bendFrequency = TAU / PERIOD_BEND;
+    const directionX =
+      (Math.sin(time * bendFrequency) + Math.sin((time * bendFrequency) / PHI) / PHI) * BEND;
+    const directionY = (Math.cos((time * bendFrequency) / PHI ** 2) * BEND) / PHI;
+    headX += directionX * flight;
+    headY += directionY * flight;
+    const roll = -directionX * 0.3;
+    const cosRoll = Math.cos(roll);
+    const sinRoll = Math.sin(roll);
+    const vanishX = directionX * 0.5;
+    const vanishY = directionY * 0.5;
+    const project = (x: number, y: number, z: number): [number, number] => {
+      const a = ((x - headX) / z + vanishX) * focal;
+      const b = ((y - headY) / z + vanishY) * focal;
+      return [centerX + a * cosRoll - b * sinRoll, centerY + a * sinRoll + b * cosRoll];
+    };
+
+    const shortSide = Math.min(width, height);
+    const lightRadius = shortSide * LIGHT_RADIUS;
+    const projected = lenses.map((lens) => {
+      lens.z -= flight * 0.9;
+      if (lens.z < 0.18) respawn(lens);
+      const [x, y] = project(lens.x, lens.y, lens.z);
+      // Fades in far away and out before it would pass the camera, so nothing jumps.
+      const fade = smoothstep(1.9, 1.3, lens.z) * smoothstep(0.18, 0.45, lens.z);
+      const einstein =
+        Math.min(shortSide * 0.3, (shortSide * LENS_STRENGTH * lens.mass) / lens.z) * fade;
+      return { lens, x, y, r2: einstein * einstein, core2: (einstein * 0.6) ** 2, fade };
+    });
+
+    const currentWave = TAU / 2.2;
+    const currentFrequency = TAU / PERIOD_CURRENTS;
+    let farCount = 0;
+    let nearCount = 0;
+
+    for (let i = 0; i < grains.length; i++) {
+      let g = grains[i];
+      g.z -= flight;
+
+      const depth = g.z + headZ;
+      const u =
+        Math.sin(g.y * currentWave + depth * currentWave * 0.8 + time * currentFrequency) +
+        Math.sin(g.y * currentWave * PHI - (depth * currentWave) / PHI) / PHI;
+      const v =
+        Math.cos(g.x * currentWave + depth * currentWave * 0.7 - (time * currentFrequency) / PHI) +
+        Math.cos(g.x * currentWave * PHI + (depth * currentWave) / PHI) / PHI;
+      g.x += u * CURRENT_SPEED * dt;
+      g.y += v * CURRENT_SPEED * dt;
+
+      for (const p of projected) {
+        const dx = g.x - p.lens.x;
+        const dy = g.y - p.lens.y;
+        const dz = Math.abs(g.z - p.lens.z);
+        if (dz > 0.4) continue;
+        const r = Math.hypot(dx, dy) + 0.03;
+        const k =
+          (VORTEX_SPEED *
+            p.lens.mass *
+            p.lens.spin *
+            p.fade *
+            smoothstep(0.4, 0, dz) *
+            smoothstep(0.9, 0, r) *
+            dt) /
+          r;
+        g.x -= dy * k;
+        g.y += dx * k;
+      }
+
+      if (g.z < 0.04 || Math.abs(g.x - headX) > 2.6 || Math.abs(g.y - headY) > 2.6) {
+        g = grains[i] = grain(g.z < 0.04 ? 1 : random(0.5, 1));
+        continue;
+      }
+
+      const ex = Math.cos(g.frequency * time + g.phase) * FLUTTER_SIZE;
+      const ey =
+        (g.round
+          ? Math.sin(g.frequency * time + g.phase)
+          : Math.sin((g.frequency / PHI) * time + g.phase2) / PHI ** 2) * FLUTTER_SIZE;
+      const co = Math.cos(g.orientation);
+      const si = Math.sin(g.orientation);
+      let [sx, sy] = project(g.x + ex * co - ey * si, g.y + ex * si + ey * co, g.z);
+      if (sx < -100 || sx > width + 100 || sy < -100 || sy > height + 100) {
+        g.lit *= 0.9;
+        continue;
+      }
+
+      let angle = 0;
+      let stretch = 1;
+      for (const p of projected) {
+        if (p.r2 < 1) continue;
+        // Only dust behind the lens bends, easing in so a grain crossing the lens plane doesn't jump.
+        const weight = smoothstep(0, 0.12, g.z - p.lens.z);
+        if (weight <= 0) continue;
+        const dx = sx - p.x;
+        const dy = sy - p.y;
+        const k = (weight * p.r2) / (dx * dx + dy * dy + p.core2);
+        sx += dx * k;
+        sy += dy * k;
+        if (1 + k * 1.2 > stretch) {
+          stretch = 1 + k * 1.2;
+          angle = Math.atan2(dy, dx) + Math.PI / 2;
+        }
+      }
+
+      const distance = Math.hypot(sx - pointerX, sy - pointerY);
+      const target = pointerOn * Math.exp(-(distance * distance) / (lightRadius * lightRadius));
+      g.lit += (target - g.lit) * (target > g.lit ? 0.1 : 0.02);
+
+      const closeness = 1 - g.z;
+      const twinkle = 0.8 + 0.2 * Math.sin((time * TAU) / (PERIOD_FLUTTER * PHI) + g.twinkle);
+      const radius = (0.35 + closeness * 0.55) * g.brightness + g.lit * 0.35;
+      let alpha = (0.06 + closeness * 0.7) * twinkle * g.brightness;
+      alpha = alpha * (1 - g.lit) + g.lit * 0.95;
+      alpha *= Math.min(1, (1 - g.z) * 4) * Math.min(1, (g.z - 0.04) * 14);
+
+      const isFar = g.z > 0.7 && g.lit < 0.05;
+      const out = isFar ? far : near;
+      const o = (isFar ? farCount++ : nearCount++) * 6;
+      out[o] = sx;
+      out[o + 1] = sy;
+      out[o + 2] = radius;
+      out[o + 3] = Math.max(0, alpha);
+      out[o + 4] = Math.min(4, stretch);
+      out[o + 5] = angle;
+    }
+
+    gl!.clearColor(0, 0, 0, 0);
+    gl!.clear(gl!.COLOR_BUFFER_BIT);
+    gl!.uniform2f(resolution, width, height);
+    gl!.uniform1f(pixelRatio, ratio);
+    for (const [data, count, rgb] of [
+      [far, farCount, [190, 206, 236]],
+      [near, nearCount, [245, 245, 242]],
+    ] as const) {
+      gl!.uniform3f(color, rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+      gl!.bufferData(gl!.ARRAY_BUFFER, data.subarray(0, count * 6), gl!.STREAM_DRAW);
+      gl!.drawArrays(gl!.POINTS, 0, count);
+    }
+
+    frame = requestAnimationFrame(step);
+  }
+
+  // A hidden tab doesn't draw; resuming resets the clock so the dust doesn't leap ahead.
+  document.addEventListener("visibilitychange", () => {
+    cancelAnimationFrame(frame);
+    if (!document.hidden) {
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    }
+  });
+  frame = requestAnimationFrame(step);
+
+  return {
+    setPaused(value) {
+      paused = value;
+    },
+  };
+}

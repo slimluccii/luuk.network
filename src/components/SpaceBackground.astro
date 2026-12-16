@@ -1,0 +1,33 @@
+---
+---
+
+<canvas class="space-background" aria-hidden="true"></canvas>
+
+<script>
+  import { startSpaceDust } from "~/scripts/space-dust";
+  import {
+    isMotionPaused,
+    markMotionAvailable,
+    onMotionPausedChange,
+  } from "~/scripts/motion-preference";
+
+  const canvas = document.querySelector<HTMLCanvasElement>(".space-background");
+  const dust = canvas ? startSpaceDust(canvas, isMotionPaused()) : undefined;
+  if (dust) {
+    onMotionPausedChange((paused) => dust.setPaused(paused));
+    markMotionAvailable();
+  } else {
+    canvas?.remove();
+  }
+</script>
+
+<style>
+  .space-background {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+</style>
