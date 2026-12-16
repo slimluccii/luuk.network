@@ -128,7 +128,7 @@ const { class: className, ...props } = Astro.props;
 <style is:global>
   .scroll-marker {
     --marker-track: 70svh;
-    --marker-line: 75%;
+    --marker-line: 20%;
 
     display: none;
 
@@ -154,8 +154,10 @@ const { class: className, ...props } = Astro.props;
 
     position: absolute;
     inset-block: 0;
-    inset-inline-start: var(--marker-line);
+    /* Mirrored so the ticks point away from the labels: the hairline sits on the box's right edge. */
+    inset-inline-start: calc(var(--marker-line) - 19px);
     inline-size: 20px;
+    scale: -1 1;
     background:
       linear-gradient(var(--ruler), var(--ruler)) 0 0 / 1px 100% no-repeat,
       repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 50px) 2px 0 / 9px 100%
@@ -222,13 +224,15 @@ const { class: className, ...props } = Astro.props;
   .scroll-marker__section {
     position: absolute;
     inset-block-start: calc(var(--at, 0) * 100%);
-    inset-inline: 0 calc(100% - var(--marker-line));
+    inset-inline: var(--marker-line) 0;
     translate: 0 -50%;
   }
 
   .scroll-marker__link {
     display: flex;
-    justify-content: end;
+    flex-direction: row-reverse;
+    /* With row-reverse the main end is the left, where the line is. */
+    justify-content: flex-end;
     align-items: center;
     gap: var(--spacing-size-s);
     color: rgb(245 245 242 / 0.35);
@@ -256,7 +260,7 @@ const { class: className, ...props } = Astro.props;
   .scroll-marker__node {
     position: relative;
     flex: none;
-    translate: 50% 0;
+    translate: calc(-50% + 0.5px) 0;
     border: 1px solid rgb(245 245 242 / 0.25);
     border-radius: 50%;
     background: radial-gradient(rgb(245 245 242 / 0.3) 0 1px, var(--color-surface-canvas) 1.5px);
