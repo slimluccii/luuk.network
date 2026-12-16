@@ -1,11 +1,9 @@
 ---
-import Border from "~/components/Border.astro";
-import Icon from "~/components/Icon.astro";
 import Logo from "~/components/Logo.astro";
-import NavList from "~/components/NavList.astro";
 import type { MenuItem } from "~/datocms/menu";
 import { socialLinks } from "~/data/contact";
-import { t } from "~/i18n";
+import { pageMetrics } from "~/data/page-metrics";
+import { n, t } from "~/i18n";
 
 interface Props {
   items: MenuItem[];
@@ -14,105 +12,168 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<Border class="footer__border" color="secondary">
-  <footer class="footer">
-    <h2 class="sr-only">{t("site_footer")}</h2>
+<footer class="footer">
+  <h2 class="sr-only">{t("site_footer")}</h2>
 
-    <div class="footer__intro">
-      <div class="footer__logo">
-        <Logo size="large" />
-      </div>
+  <Logo class="footer__logo" />
 
-      <p class="footer__about">{t("footer_about")}</p>
-
-      <nav
-        id="footer-nav"
-        class="footer-nav"
-        aria-labelledby="footer-nav-heading"
-        data-footer-nav
+  <div class="footer__about">
+    <p>{t("footer_about")}</p>
+    <p>
+      &copy; {new Date().getFullYear()} Luuk Brauckmann. <a
+        href="https://creativecommons.org/licenses/by/4.0/"
+        target="_blank"
+        rel="license noopener noreferrer">CC BY 4.0</a
       >
-        <h3 id="footer-nav-heading" class="sr-only">{t("pages")}</h3>
-        <NavList items={items} markActive={false} />
-      </nav>
-    </div>
+    </p>
+  </div>
 
-    <div class="footer__meta">
-      <p class="copyright">
-        &copy; {new Date().getFullYear()} Luuk Brauckmann. <a
-          href="https://creativecommons.org/licenses/by/4.0/"
-          target="_blank"
-          rel="license noopener noreferrer">CC BY 4.0</a
-        >
-      </p>
-
-      <ul class="social-links" role="list">
+  <div class="footer__links">
+    <nav aria-labelledby="footer-pages-heading" data-footer-nav>
+      <h3 id="footer-pages-heading" class="footer__heading">{t("pages")}</h3>
+      <ul class="footer__list" role="list">
         {
-          socialLinks.map(({ href, icon, title }) => (
+          items.map(({ href, label }) => (
             <li>
-              <a href={href} target="_blank" rel="noopener noreferrer">
-                <Icon name={icon} title={title} />
+              <a class="link-plain" href={href}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <h3 id="footer-elsewhere-heading" class="footer__heading">{t("footer_elsewhere")}</h3>
+      <ul class="footer__list" role="list" aria-labelledby="footer-elsewhere-heading">
+        {
+          socialLinks.map(({ href, title }) => (
+            <li>
+              <a class="link-plain" href={href} target="_blank" rel="noopener noreferrer">
+                {title}
               </a>
             </li>
           ))
         }
       </ul>
     </div>
-  </footer>
-</Border>
+  </div>
+
+  <div class="footer__metrics">
+    <dl>
+      {
+        pageMetrics.transfer.map(({ label, kilobytes }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{n(kilobytes, { style: "unit", unit: "kilobyte", maximumFractionDigits: 1 })}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <dl>
+      <div>
+        <dt>{t("metric_edge")}</dt>
+        <dd>{pageMetrics.edge}</dd>
+      </div>
+      <div>
+        <dt>{t("metric_response")}</dt>
+        <dd>{n(pageMetrics.responseMilliseconds, { style: "unit", unit: "millisecond" })}</dd>
+      </div>
+    </dl>
+  </div>
+</footer>
 
 <style>
-  .footer__border {
-    grid-area: footer;
-  }
-
   .footer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-size-xl);
-    background-color: var(--color-surface-raised);
-    padding: var(--spacing-size-l) var(--spacing-size-l) var(--spacing-size-s);
-  }
-
-  .footer__intro {
     display: grid;
     gap: var(--spacing-size-m) var(--spacing-size-l);
+    padding: var(--spacing-size-xl) var(--spacing-size-l) var(--spacing-size-l);
 
-    @media (min-width: 600px) {
-      grid-template-columns: 1fr 150px;
-      align-items: start;
+    @container (width > 500px) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    p {
+      margin: 0;
     }
   }
 
   .footer__logo {
-    @media (min-width: 600px) {
+    block-size: 4.875rem;
+
+    @container (width > 500px) {
       grid-column: 1 / -1;
     }
   }
 
-  .footer__about {
-    margin: 0;
-  }
-
-  .footer__meta {
+  .footer__links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    /*gap: var(--spacing-size-s);*/
-    font-size: var(--typography-scale-caption);
+    gap: var(--spacing-size-l);
+
+    @container (width > 500px) {
+      justify-content: end;
+    }
   }
 
-  .social-links {
+  .footer__heading {
+    margin: 0 0 var(--spacing-size-s);
+    font-weight: inherit;
+    font-size: inherit;
+  }
+
+  .footer__list {
     display: flex;
+    flex-direction: column;
     gap: var(--spacing-size-xs);
-    padding: 0px;
+    margin: 0;
+    padding: 0;
     list-style: none;
 
     a {
-      display: grid;
-      place-items: center;
-      min-inline-size: 24px;
-      min-block-size: 24px;
+      opacity: var(--opacity-muted);
+      transition: opacity var(--motion-feedback) ease;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+
+      &:hover {
+        opacity: 1;
+        text-decoration-color: currentColor;
+      }
+    }
+  }
+
+  .footer__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--spacing-size-xs) var(--spacing-size-s);
+    border-block-start: 1px solid var(--color-brand-neutral);
+    padding-block-start: var(--spacing-size-m);
+    font-size: var(--typography-scale-caption);
+
+    @container (width > 500px) {
+      grid-column: 1 / -1;
+    }
+
+    dl,
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+    }
+
+    dl {
+      gap: var(--spacing-size-s);
+    }
+
+    div {
+      gap: 0.25em;
+    }
+
+    dd {
+      margin: 0;
     }
   }
 </style>
