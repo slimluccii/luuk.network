@@ -21,6 +21,7 @@ const { items } = Astro.props;
     <p>{t("footer_about")}</p>
     <p>
       &copy; {new Date().getFullYear()} Luuk Brauckmann. <a
+        class="footer__license"
         href="https://creativecommons.org/licenses/by/4.0/"
         target="_blank"
         rel="license noopener noreferrer">CC BY 4.0</a
@@ -103,6 +104,15 @@ const { items } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-size-m);
+  }
+
+  .footer__license {
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
   }
 
   .footer__logo {
