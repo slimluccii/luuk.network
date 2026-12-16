@@ -1,10 +1,10 @@
 ---
-import PillButton from "~/components/PillButton.astro";
 import { t } from "~/i18n";
 ---
 
 {/* Hidden until the background runs: without it there is no motion to pause. */}
-<PillButton
+<button
+  type="button"
   class="motion-toggle"
   hidden
   data-motion-toggle
@@ -12,8 +12,10 @@ import { t } from "~/i18n";
   data-label-play={t("motion_play")}
 >
   <span class="motion-toggle__icon" aria-hidden="true"></span>
-  <span class="motion-toggle__label">{t("motion_pause")}</span>
-</PillButton>
+  <span class="motion-toggle__label sr-only">{t("motion_pause")}</span>
+  {/* A visual copy of the label; the sr-only one already names the button. */}
+  <span class="motion-toggle__tip" aria-hidden="true">{t("motion_pause")}</span>
+</button>
 
 <script>
   import {
@@ -24,10 +26,11 @@ import { t } from "~/i18n";
   } from "~/scripts/motion-preference";
 
   const toggle = document.querySelector<HTMLButtonElement>("[data-motion-toggle]");
-  const label = toggle?.querySelector(".motion-toggle__label");
-  if (toggle && label) {
+  const texts = toggle?.querySelectorAll(".motion-toggle__label, .motion-toggle__tip");
+  if (toggle && texts) {
     const render = (paused: boolean) => {
-      label.textContent = (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? "";
+      const text = (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? "";
+      texts.forEach((element) => (element.textContent = text));
       toggle.dataset.paused = String(paused);
     };
     render(isMotionPaused());
@@ -38,46 +41,67 @@ import { t } from "~/i18n";
 </script>
 
 <style>
+  /* Quiet on purpose: a side control next to the language menu, as tall as it. */
+  .motion-toggle {
+    display: grid;
+    position: relative;
+    place-items: center;
+    opacity: 0.6;
+    transition:
+      opacity var(--motion-feedback) ease,
+      background-color var(--motion-feedback) ease;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    padding: 0;
+    block-size: calc(1lh + 2 * var(--spacing-size-xs) + 2px);
+    aspect-ratio: 1;
+    color: #fff;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+      background-color: rgb(255 255 255 / 0.06);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   .motion-toggle__icon {
-    display: none;
-    inline-size: 0.75em;
-    block-size: 0.75em;
+    inline-size: 0.7em;
+    block-size: 0.7em;
   }
 
   /* Two bars while moving, a triangle while paused: the action the button takes. */
   [data-paused="false"] .motion-toggle__icon {
     box-sizing: border-box;
-    border-inline: 0.25em solid currentColor;
+    border-inline: 0.24em solid currentColor;
   }
 
   [data-paused="true"] .motion-toggle__icon {
-    clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+    clip-path: polygon(12% 0, 100% 50%, 12% 100%);
     background-color: currentColor;
   }
 
-  /* On narrow screens both header buttons don't fit with text, so this one shows its icon. */
-  @media (width <= 600px) {
-    /* Square, and as tall as the text pill beside it: one line plus padding and border. */
-    .motion-toggle {
-      justify-content: center;
-      aspect-ratio: 1;
-      padding: 0;
-      block-size: calc(1lh + 2 * var(--spacing-size-xs) + 2px);
-    }
+  .motion-toggle__tip {
+    position: absolute;
+    opacity: 0;
+    transition: opacity var(--motion-feedback) ease;
+    inset-block-start: calc(100% + var(--spacing-size-xxs));
+    inset-inline-end: 0;
+    border-radius: var(--spacing-size-xs);
+    background-color: var(--color-surface-control);
+    padding: var(--spacing-size-xxs) var(--spacing-size-xs);
+    font-size: var(--typography-scale-caption);
+    white-space: nowrap;
+    pointer-events: none;
+  }
 
-    .motion-toggle__icon {
-      display: block;
-    }
-
-    .motion-toggle__label {
-      position: absolute;
-      margin: -1px;
-      padding: 0;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
+  .motion-toggle:hover .motion-toggle__tip,
+  .motion-toggle:focus-visible .motion-toggle__tip {
+    opacity: 1;
   }
 </style>
