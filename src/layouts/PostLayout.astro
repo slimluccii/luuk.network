@@ -4,6 +4,7 @@ import type { LoaderQuery } from "~/generated/datocms";
 import type { CdaStructuredTextValue } from "@datocms/astro";
 import Base from "~/layouts/Base.astro";
 import BackLink from "~/components/BackLink.astro";
+import PageHero from "~/components/PageHero.astro";
 import HeroMeta from "~/components/HeroMeta.astro";
 import HeroTitle from "~/components/HeroTitle.astro";
 import TagList from "~/components/TagList.astro";
@@ -42,7 +43,7 @@ const dateFormat: Intl.DateTimeFormatOptions = {
 >
   <BackLink slot="back" href={data.indexPage.path} overview={data.indexPage.title ?? ""} />
   <article class="post">
-    <header class="post__header">
+    <PageHero class="post__header">
       {
         eyebrow.length > 0 && (
           <HeroMeta>
@@ -82,20 +83,13 @@ const dateFormat: Intl.DateTimeFormatOptions = {
           </p>
         )
       }
-    </header>
+    </PageHero>
 
     {data.content && <StructuredText data={data.content as CdaStructuredTextValue} />}
   </article>
 </Base>
 
 <style>
-  .post__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-size-xs);
-    padding-inline: var(--spacing-size-l);
-  }
-
   .post__meta {
     display: flex;
     flex-wrap: wrap;

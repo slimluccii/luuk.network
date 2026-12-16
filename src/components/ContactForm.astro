@@ -172,8 +172,10 @@ const token = await createFormToken(CONTACT_FORM_SECRET);
     & input,
     & textarea {
       padding: var(--spacing-size-s) var(--spacing-size-m);
+      /* A dark, slightly translucent well with the controls' corners, so the dust shows through softly. */
       border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-      background-color: transparent;
+      border-radius: var(--radius-control);
+      background-color: color-mix(in oklch, var(--color-surface-card) 55%, transparent);
       color: inherit;
       font-weight: 500;
       line-height: 1.5;

@@ -28,4 +28,9 @@ const { blocks } = Astro.props;
     flex-direction: column;
     gap: var(--spacing-section);
   }
+
+  /* What follows a page's title belongs to it, so it sits closer than a new section would. */
+  .blocks > :global(.title-block--page) {
+    margin-block-end: calc(var(--spacing-size-xl) - var(--spacing-section));
+  }
 </style>
