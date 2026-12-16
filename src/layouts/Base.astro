@@ -9,6 +9,7 @@ import IconSprite from "~/components/IconSprite.astro";
 import LocaleSelector from "~/components/LocaleSelector.astro";
 import MotionToggle from "~/components/MotionToggle.astro";
 import SpaceBackground from "~/components/SpaceBackground.astro";
+import ScrollMarker from "~/components/ScrollMarker.astro";
 import Menu from "~/components/Menu.astro";
 import { getMenuItems } from "~/datocms/menu";
 import { t, toLocale } from "~/i18n";
@@ -125,6 +126,7 @@ const menuItems = await getMenuItems(toLocale(locale));
           <Footer items={menuItems} />
         </div>
       </div>
+      <ScrollMarker class="page__marker" />
     </div>
 
     <IconSprite />
@@ -209,6 +211,12 @@ const menuItems = await getMenuItems(toLocale(locale));
 
     .content {
       grid-area: center;
+    }
+  }
+
+  @container (width > 1200px) {
+    .page > :global(.page__marker) {
+      grid-area: right;
     }
   }
 
