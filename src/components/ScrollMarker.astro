@@ -1,0 +1,353 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { t } from "~/i18n";
+
+type Props = HTMLAttributes<"nav">;
+
+const { class: className, ...props } = Astro.props;
+---
+
+{/* Built from the page's own section headings once scripts run; without them there is nothing to show. */}
+<nav
+  class:list={["scroll-marker", className]}
+  aria-label={t("on_this_page")}
+  hidden
+  data-scroll-marker
+  {...props}
+>
+  <div class="scroll-marker__track">
+    <div class="scroll-marker__ruler" aria-hidden="true"></div>
+    <div class="scroll-marker__ruler scroll-marker__ruler--gold" aria-hidden="true"></div>
+    <ol class="scroll-marker__sections" role="list"></ol>
+    <span class="scroll-marker__position" aria-hidden="true"></span>
+  </div>
+</nav>
+
+<script>
+  import { isMotionPaused } from "~/scripts/motion-preference";
+
+  const marker = document.querySelector<HTMLElement>("[data-scroll-marker]");
+  const list = marker?.querySelector<HTMLOListElement>(".scroll-marker__sections");
+  const headings = [...document.querySelectorAll<HTMLHeadingElement>("main h2")];
+
+  if (marker && list && headings.length > 1) {
+    const slug = (text: string) =>
+      text
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[^\w\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-");
+
+    const items = headings.map((heading) => {
+      if (!heading.id) {
+        let id = slug(heading.textContent ?? "") || "section";
+        while (document.getElementById(id)) id += "-";
+        heading.id = id;
+      }
+      const item = document.createElement("li");
+      item.className = "scroll-marker__section";
+      const link = document.createElement("a");
+      link.className = "scroll-marker__link";
+      link.href = `#${heading.id}`;
+      link.textContent = heading.textContent?.trim() ?? "";
+      const node = document.createElement("span");
+      node.className = "scroll-marker__node";
+      node.setAttribute("aria-hidden", "true");
+      link.append(node);
+      item.append(link);
+      list.append(item);
+      return { heading, item, link, at: 0 };
+    });
+
+    const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+
+    // Where along the ruler each section sits: the scroll progress at which its heading reaches a third of the screen.
+    const place = () => {
+      for (const entry of items) {
+        const top = entry.heading.getBoundingClientRect().top + scrollY - innerHeight / 3;
+        entry.at = Math.min(1, Math.max(0, top / maxScroll()));
+        entry.item.style.setProperty("--at", String(entry.at));
+      }
+    };
+
+    let current = -1;
+    const update = () => {
+      const progress = scrollY / maxScroll();
+      let reached = -1;
+      items.forEach((entry, index) => {
+        const passed = progress >= entry.at - 0.002;
+        entry.item.toggleAttribute("data-passed", passed);
+        if (passed) reached = index;
+      });
+      if (reached === current) return;
+      if (current >= 0) {
+        items[current].item.removeAttribute("data-current");
+        items[current].link.removeAttribute("aria-current");
+      }
+      if (reached >= 0) {
+        const { item, link } = items[reached];
+        item.setAttribute("data-current", "");
+        link.setAttribute("aria-current", "location");
+        // "Poof, you're there": a short pop when you reach a section, unless motion is paused.
+        if (!isMotionPaused()) {
+          item.removeAttribute("data-pop");
+          void item.offsetWidth;
+          item.setAttribute("data-pop", "");
+        }
+      }
+      current = reached;
+    };
+
+    let ticking = false;
+    addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    new ResizeObserver(() => {
+      place();
+      update();
+    }).observe(document.body);
+
+    place();
+    current = -2;
+    update();
+    marker.hidden = false;
+  }
+</script>
+
+{/* Global: the section items are created by the script, which scoped styles would not reach. */}
+<style is:global>
+  .scroll-marker {
+    --marker-track: 70svh;
+    --marker-line: 75%;
+
+    display: none;
+
+    @container (width > 1200px) {
+      display: block;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .scroll-marker__track {
+    position: sticky;
+    inset-block-start: calc((100svh - var(--marker-track)) / 2);
+    margin-block-start: calc((100svh - var(--marker-track)) / 2);
+    block-size: var(--marker-track);
+  }
+
+  /* The ruler: a hairline with fine ticks, longer every fifth and tenth, like the dial's graduation. */
+  .scroll-marker__ruler {
+    --ruler: rgb(245 245 242 / 0.18);
+
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--marker-line);
+    inline-size: 20px;
+    background:
+      linear-gradient(var(--ruler), var(--ruler)) 0 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 50px) 2px 0 / 9px 100%
+        no-repeat,
+      repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 25px) 2px 0 / 6px 100%
+        no-repeat,
+      repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 5px) 2px 0 / 3px 100%
+        no-repeat;
+  }
+
+  /* The gold copy is revealed from the top as you scroll; where scroll timelines are missing it stays hidden. */
+  .scroll-marker__ruler--gold {
+    --ruler: rgb(255 214 140 / 0.8);
+
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .scroll-marker__position {
+    position: absolute;
+    translate: -50% -50%;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--marker-line) + 0.5px);
+    border: 1px solid var(--color-brand-highlight);
+    border-radius: 50%;
+    background: radial-gradient(var(--color-brand-highlight) 0 1.5px, var(--color-surface-canvas) 2px);
+    inline-size: 7px;
+    block-size: 7px;
+    opacity: 0;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .scroll-marker__ruler--gold {
+      animation: scroll-marker-fill 1ms linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .scroll-marker__position {
+      opacity: 1;
+      animation: scroll-marker-move 1ms linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes scroll-marker-fill {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes scroll-marker-move {
+    to {
+      inset-block-start: 100%;
+    }
+  }
+
+  .scroll-marker__sections {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scroll-marker__section {
+    position: absolute;
+    inset-block-start: calc(var(--at, 0) * 100%);
+    inset-inline: 0 calc(100% - var(--marker-line));
+    translate: 0 -50%;
+  }
+
+  .scroll-marker__link {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: var(--spacing-size-s);
+    color: rgb(245 245 242 / 0.35);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-brand-highlight);
+    }
+  }
+
+  [data-passed] .scroll-marker__link {
+    color: rgb(255 214 140 / 0.55);
+  }
+
+  [data-current] .scroll-marker__link {
+    color: var(--color-brand-highlight);
+  }
+
+  /* The node sits on the line: a small ring with a core, which grows and gets a crown of ticks when current. */
+  .scroll-marker__node {
+    position: relative;
+    flex: none;
+    translate: 50% 0;
+    border: 1px solid rgb(245 245 242 / 0.25);
+    border-radius: 50%;
+    background: radial-gradient(rgb(245 245 242 / 0.3) 0 1px, var(--color-surface-canvas) 1.5px);
+    inline-size: 7px;
+    block-size: 7px;
+
+    &::before,
+    &::after {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      pointer-events: none;
+      content: "";
+    }
+
+    /* Crown: twelve short ticks around the node. */
+    &::before {
+      opacity: 0;
+      background: repeating-conic-gradient(var(--color-brand-highlight) 0 3deg, transparent 3deg 30deg);
+      mask: radial-gradient(transparent 6px, #000 6.5px 9px, transparent 9.5px);
+    }
+  }
+
+  [data-passed] .scroll-marker__node {
+    border-color: rgb(255 214 140 / 0.7);
+    background: radial-gradient(rgb(255 214 140 / 0.7) 0 1px, var(--color-surface-canvas) 1.5px);
+  }
+
+  [data-current] .scroll-marker__node {
+    /* A soft gold glow stays behind the current section. */
+    box-shadow: 0 0 10px 1px rgb(255 214 140 / 0.35);
+    border-color: var(--color-brand-highlight);
+    background: radial-gradient(var(--color-brand-highlight) 0 1.5px, var(--color-surface-canvas) 2px);
+    inline-size: 10px;
+    block-size: 10px;
+
+    &::before {
+      opacity: 0.8;
+    }
+  }
+
+  /* The pop: the node overshoots and settles, a ring ripples out, the crown turns into place. */
+  [data-pop] .scroll-marker__node {
+    animation: scroll-marker-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+    &::before {
+      animation: scroll-marker-crown 0.38s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+
+    &::after {
+      border: 1px solid var(--color-brand-highlight);
+      animation: scroll-marker-ripple 0.6s ease-out forwards;
+    }
+  }
+
+  @keyframes scroll-marker-pop {
+    40% {
+      box-shadow: 0 0 22px 6px rgb(255 214 140 / 0.75);
+      scale: 1.7;
+    }
+
+    70% {
+      scale: 0.9;
+    }
+  }
+
+  @keyframes scroll-marker-crown {
+    from {
+      opacity: 0;
+      rotate: -30deg;
+      scale: 0.6;
+    }
+  }
+
+  @keyframes scroll-marker-ripple {
+    from {
+      opacity: 0.9;
+      scale: 0.4;
+    }
+
+    to {
+      opacity: 0;
+      scale: 1.8;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-pop] .scroll-marker__node,
+    [data-pop] .scroll-marker__node::before,
+    [data-pop] .scroll-marker__node::after {
+      animation: none;
+    }
+  }
+</style>
