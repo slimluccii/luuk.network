@@ -90,8 +90,8 @@ const { block } = Astro.props;
     inset: 0 -30cqi;
     background: radial-gradient(
       ellipse 50% 40% at 62% 72%,
-      rgb(70 92 140 / 0.16),
-      rgb(70 92 140 / 0.05) 55%,
+      color-mix(in srgb, var(--color-accent-haze) 16%, transparent),
+      color-mix(in srgb, var(--color-accent-haze) 5%, transparent) 55%,
       transparent 75%
     );
     pointer-events: none;

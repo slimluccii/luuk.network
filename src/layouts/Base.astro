@@ -9,6 +9,7 @@ import IconSprite from "~/components/IconSprite.astro";
 import LocaleSelector from "~/components/LocaleSelector.astro";
 import Logo from "~/components/Logo.astro";
 import MotionToggle from "~/components/MotionToggle.astro";
+import ThemeToggle from "~/components/ThemeToggle.astro";
 import SpaceBackground from "~/components/SpaceBackground.astro";
 import ScrollMarker from "~/components/ScrollMarker.astro";
 import Menu from "~/components/Menu.astro";
@@ -18,8 +19,10 @@ import { imgix_host } from "~/generated/site.json";
 import { allowInlineScript } from "~/utils/allow-inline-script";
 import { socialLinks } from "~/data/contact";
 import jsMarker from "./scripts/js-marker.js?raw";
+import themeScript from "./scripts/theme.js?raw";
 
 import "~/generated/tokens.css";
+import "~/generated/tokens.light.css";
 import "~/styles/a11y.css";
 import "~/styles/reset.css";
 import "~/styles/typography.css";
@@ -27,6 +30,7 @@ import "~/styles/glass.css";
 
 // Must run before the first await: on-demand pages send the CSP header as soon as rendering starts
 allowInlineScript(Astro, jsMarker);
+allowInlineScript(Astro, themeScript);
 
 type Props = {
   locale?: string;
@@ -63,6 +67,7 @@ const menuItems = await getMenuItems(toLocale(locale));
   <head>
     <meta charset="utf-8" />
     <script is:inline set:html={jsMarker} />
+    <script is:inline set:html={themeScript} />
     {/* minimum-scale stops mobile Chrome from zooming out to fit the open menu without JS. */}
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
     <meta name="generator" content={Astro.generator} />
@@ -121,6 +126,7 @@ const menuItems = await getMenuItems(toLocale(locale));
             </a>
             <div class="header__controls">
               {translations.length > 0 && <LocaleSelector current={locale} translations={translations} />}
+              <ThemeToggle />
               <MotionToggle />
             </div>
           </header>
@@ -152,7 +158,12 @@ const menuItems = await getMenuItems(toLocale(locale));
     container-type: inline-size;
     background-color: var(--color-surface-canvas);
     scrollbar-gutter: stable;
+    color: var(--color-text-body);
     color-scheme: dark;
+
+    &:global([data-theme="light"]) {
+      color-scheme: light;
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
@@ -316,7 +327,7 @@ const menuItems = await getMenuItems(toLocale(locale));
     z-index: 1;
     inset-block-start: calc(var(--header-block-size) + var(--spacing-size-xs));
     inset-inline-start: var(--spacing-size-l);
-    text-shadow: 0 0 8px rgb(0 0 0 / 0.4);
+    text-shadow: 0 0 8px var(--color-surface-canvas);
   }
 
   .page-anchor {
