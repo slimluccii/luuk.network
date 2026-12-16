@@ -5,6 +5,7 @@ import {
   type CdaStructuredTextValue,
 } from "@datocms/astro/StructuredText/WithoutSyntaxHighlighting";
 import Unwrapped from "./Unwrapped.astro";
+import HeroDial from "~/components/HeroDial.astro";
 
 type Props = {
   block: HeroBlockFragment;
@@ -14,6 +15,7 @@ const { block } = Astro.props;
 ---
 
 <div class="hero-block">
+  <HeroDial class="hero-block__dial" />
   <h1 class="hero-block__heading">
     <StructuredText
       data={block.heading as CdaStructuredTextValue}
@@ -26,6 +28,8 @@ const { block } = Astro.props;
 <style>
   .hero-block {
     display: grid;
+    position: relative;
+    isolation: isolate;
     /* Most of the first screen, so the next section starts below the fold, as in the design. */
     min-block-size: calc(100svh - var(--header-block-size) - var(--spacing-size-xl));
     align-content: start;
@@ -35,6 +39,22 @@ const { block } = Astro.props;
 
     @container (width > 500px) {
       grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* In the right half below the heading, where the design keeps room next to the lead.
+     It stays inside the column: <main> clips anything that runs past it. */
+  .hero-block__dial {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: calc(min(10rem, 20cqi) + 4cqi);
+    inset-inline-end: 0;
+    inline-size: 58cqi;
+
+    /* On narrow screens it sits in the empty space below the lead instead. */
+    @container (width <= 500px) {
+      inset-block: auto 0;
+      inline-size: 100cqi;
     }
   }
 
