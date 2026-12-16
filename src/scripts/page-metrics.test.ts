@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { measurePage } from "./page-metrics";
+
+const navigation = { encodedBodySize: 20_000, fetchStart: 2, requestStart: 10, responseStart: 158 };
+
+describe("measurePage", () => {
+  it("sums stylesheets and scripts separately, by what came over the wire", () => {
+    const metrics = measurePage(navigation, [
+      {
+        name: "https://example.test/_astro/base.css",
+        initiatorType: "link",
+        encodedBodySize: 6000,
+      },
+      {
+        name: "https://example.test/_astro/page.css?v=2",
+        initiatorType: "link",
+        encodedBodySize: 1500,
+      },
+      {
+        name: "https://example.test/_astro/dust.js",
+        initiatorType: "script",
+        encodedBodySize: 8000,
+      },
+      {
+        name: "https://example.test/_astro/chunk.js",
+        initiatorType: "other",
+        encodedBodySize: 3000,
+      },
+      { name: "https://example.test/font.woff2", initiatorType: "css", encodedBodySize: 40_000 },
+      { name: "https://example.test/cover.png", initiatorType: "img", encodedBodySize: 90_000 },
+    ]);
+
+    expect(metrics).toEqual({ html: 20_000, css: 7500, js: 11_000, response: 148 });
+  });
+
+  it("counts the wait from the fetch when the page was never requested", () => {
+    const cached = { ...navigation, requestStart: 0, responseStart: 6 };
+
+    expect(measurePage(cached, []).response).toBe(4);
+  });
+});
