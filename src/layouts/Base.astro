@@ -262,12 +262,7 @@ const menuItems = await getMenuItems(toLocale(locale));
     flex-direction: column;
     grid-area: stack;
     gap: var(--spacing-size-xl);
-    padding-block: var(--spacing-size-xl) var(--spacing-size-xxl);
     overflow: hidden;
-
-    &:has(> :global(.hero:first-child), > :global(:first-child > .hero:first-child)) {
-      padding-block-start: 0;
-    }
   }
 
   main > :global(article) {
