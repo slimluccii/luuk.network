@@ -119,7 +119,11 @@ const { items } = Astro.props;
       edgeCell.hidden = false;
       afterLoad(() =>
         fetch(location.pathname, { method: "HEAD", cache: "no-store" })
-          .then((response) => showEdge(edgeFromServerHeader(response.headers.get("server"))))
+          .then(async (response) => {
+            const code = edgeFromServerHeader(response.headers.get("server"));
+            // The list of cities is only fetched once there is a code to look up.
+            showEdge(code && (await import("~/scripts/edge-city")).edgeCity(code));
+          })
           .catch(() => showEdge(undefined)),
       );
     }
