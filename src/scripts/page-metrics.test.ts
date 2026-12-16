@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { measurePage } from "./page-metrics";
+import { edgeLocation, measurePage } from "./page-metrics";
 
 const navigation = { encodedBodySize: 20_000, fetchStart: 2, requestStart: 10, responseStart: 158 };
 
@@ -37,5 +37,13 @@ describe("measurePage", () => {
     const cached = { ...navigation, requestStart: 0, responseStart: 6 };
 
     expect(measurePage(cached, []).response).toBe(4);
+  });
+
+  it("reads the edge location from the page's Server-Timing header", () => {
+    const withEdge = { ...navigation, serverTiming: [{ name: "edge", description: "Amsterdam" }] };
+
+    expect(edgeLocation(withEdge)).toBe("Amsterdam");
+    expect(measurePage(withEdge, []).edge).toBe("Amsterdam");
+    expect(edgeLocation(navigation)).toBeUndefined();
   });
 });
