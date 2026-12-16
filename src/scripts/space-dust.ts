@@ -166,8 +166,11 @@ function createPointRenderer(gl: WebGLRenderingContext, canvas: HTMLCanvasElemen
 
 export type SpaceDust = {
   setPaused(paused: boolean): void;
-  /** The sections' carvings on the wall behind the dust. */
-  setWall(panels: WallPanel[]): void;
+  /**
+   * The sections' carvings on the wall behind the dust. With `clearOf`, the wall stays dark
+   * wherever that element is on screen and only shows below it.
+   */
+  setWall(panels: WallPanel[], clearOf?: Element | null): void;
 };
 
 /**
@@ -190,6 +193,7 @@ export function startSpaceDust(
   // Both use one program each on the same context, so every draw sets its own program and inputs.
   const wall = createWall(gl);
   let wallPanels: WallPanel[] = [];
+  let wallClearOf: Element | null | undefined;
 
   // Two draw passes, far (cool) and near (white), so color needs no per-grain attribute.
   const far = new Float32Array(MAX_GRAINS * 6);
@@ -420,11 +424,14 @@ export function startSpaceDust(
     }
 
     renderer!.clear();
+    // The element's lowest fifth is mostly faint edges, so the wall may start to show there.
+    const box = wallClearOf?.getBoundingClientRect();
     wall?.draw(width, height, scrollY, {
       x: pointerLight.x,
       y: pointerLight.y,
       on: pointerOn,
       radius: shortSide * 0.42,
+      below: box ? box.bottom - box.height * 0.2 : -Infinity,
     });
     renderer!.draw([
       { data: far, count: farCount, rgb: [190, 206, 236] },
@@ -484,8 +491,9 @@ export function startSpaceDust(
     setPaused(value) {
       paused = value;
     },
-    setWall(panels) {
+    setWall(panels, clearOf) {
       wallPanels = panels;
+      wallClearOf = clearOf;
       wall?.setPanels(panels, width, height);
     },
   };
