@@ -63,7 +63,7 @@ const pins = points.map((pin) => ({
   }
 
   .europe-map__land {
-    fill: var(--color-surface-raised);
+    fill: color-mix(in srgb, currentColor 18%, transparent);
     opacity: var(--opacity-subtle);
   }
 
@@ -73,12 +73,12 @@ const pins = points.map((pin) => ({
   }
 
   .europe-map__halo {
-    fill: var(--color-brand-highlight);
+    fill: var(--color-brand-primary);
     opacity: var(--opacity-subtle);
   }
 
   .europe-map__dot {
-    fill: var(--color-brand-highlight);
+    fill: var(--color-brand-primary);
   }
 
   .europe-map__label {

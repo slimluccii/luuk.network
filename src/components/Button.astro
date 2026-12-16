@@ -5,7 +5,7 @@ import Icon from "~/components/Icon.astro";
 
 type Props<Tag extends "button" | "a" = "button"> = Polymorphic<{
   as: Tag;
-  variant?: "primary" | "secondary" | "highlight" | "transparent" | "link";
+  variant?: "primary" | "transparent";
   icon?: IconName;
   iconOnly?: boolean;
 }>;
@@ -22,7 +22,7 @@ const {
 <Tag
   class:list={[
     "button",
-    { [`button--${variant}`]: variant, "button--icon-only": iconOnly },
+    { glass: variant !== "transparent", [`button--${variant}`]: variant, "button--icon-only": iconOnly },
     className,
   ]}
   {...props}
@@ -34,28 +34,27 @@ const {
 </Tag>
 
 <style>
+  /* Glass like the other controls. Without a variant it is neutral; primary is tinted gold and
+     nearly opaque, so it stays clear over any content (the mobile menu button floats over the page). */
   .button {
-    --button-color: var(--color-brand-primary);
-
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-size-xs);
     transition:
       background var(--motion-feedback),
-      border var(--motion-feedback),
       color var(--motion-feedback);
     cursor: pointer;
-    border: 1px solid var(--button-color);
-    background-color: var(--button-color);
+    border-radius: 999px;
     padding: var(--spacing-size-xs) var(--spacing-size-m);
-    color: #000;
+    color: inherit;
     font-weight: 500;
     text-decoration: none;
 
     &:hover,
     &:focus-visible {
-      border-color: color-mix(in oklch, var(--button-color), #000 12%);
-      background-color: color-mix(in oklch, var(--button-color), #000 12%);
+      --glass-fill: color-mix(in oklch, var(--color-surface-control) 70%, transparent);
+
+      color: var(--color-brand-primary);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -68,23 +67,28 @@ const {
     padding: var(--spacing-size-xs) calc(var(--spacing-size-xs) + (1lh - 1em) / 2);
   }
 
-  .button--secondary {
-    --button-color: var(--color-brand-secondary);
-  }
+  .button--primary {
+    --glass-fill: color-mix(in oklch, var(--color-brand-primary) 88%, transparent);
+    --glass-edge-light: 0.8;
+    --glass-edge: 0.3;
 
-  .button--highlight {
-    --button-color: var(--color-brand-highlight);
-  }
-
-  .button--transparent {
-    --button-color: transparent;
-
-    color: inherit;
+    color: var(--color-surface-canvas);
 
     &:hover,
     &:focus-visible {
-      border-color: var(--color-brand-neutral);
-      background-color: var(--color-brand-neutral);
+      --glass-fill: var(--color-brand-primary);
+
+      color: var(--color-surface-canvas);
+    }
+  }
+
+  .button--transparent {
+    border: 1px solid transparent;
+    background: none;
+
+    &:hover,
+    &:focus-visible {
+      background: color-mix(in srgb, currentColor 8%, transparent);
     }
   }
 </style>

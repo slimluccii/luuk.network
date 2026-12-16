@@ -109,7 +109,7 @@ const token = await createFormToken(CONTACT_FORM_SECRET);
             {t("contact_captcha_error")}
           </p>
         </div>
-        <Button type="submit" icon="envelope">
+        <Button type="submit" variant="primary" icon="envelope">
           {t("contact_send")}
         </Button>
       </form>
@@ -172,7 +172,7 @@ const token = await createFormToken(CONTACT_FORM_SECRET);
     & input,
     & textarea {
       padding: var(--spacing-size-s) var(--spacing-size-m);
-      border: 1px solid var(--color-surface-raised);
+      border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
       background-color: transparent;
       color: inherit;
       font-weight: 500;
