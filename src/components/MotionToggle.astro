@@ -11,10 +11,12 @@ import { t } from "~/i18n";
   data-label-pause={t("motion_pause")}
   data-label-play={t("motion_play")}
 >
+  {/* The glass surface fades in on hover and focus; a separate layer so it can fade. */}
+  <span class="motion-toggle__glass glass" aria-hidden="true"></span>
   <span class="motion-toggle__icon" aria-hidden="true"></span>
   <span class="motion-toggle__label sr-only">{t("motion_pause")}</span>
   {/* A visual copy of the label; the sr-only one already names the button. */}
-  <span class="motion-toggle__tip" aria-hidden="true">{t("motion_pause")}</span>
+  <span class="motion-toggle__tip glass" aria-hidden="true">{t("motion_pause")}</span>
 </button>
 
 <script>
@@ -47,9 +49,7 @@ import { t } from "~/i18n";
     position: relative;
     place-items: center;
     opacity: 0.6;
-    transition:
-      opacity var(--motion-feedback) ease,
-      background-color var(--motion-feedback) ease;
+    transition: opacity var(--motion-feedback) ease;
     cursor: pointer;
     border: 0;
     border-radius: 50%;
@@ -62,7 +62,6 @@ import { t } from "~/i18n";
     &:hover,
     &:focus-visible {
       opacity: 1;
-      background-color: rgb(255 255 255 / 0.06);
     }
 
     &[hidden] {
@@ -70,7 +69,21 @@ import { t } from "~/i18n";
     }
   }
 
+  .motion-toggle__glass {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--motion-feedback) ease;
+    border-radius: inherit;
+  }
+
+  .motion-toggle:hover .motion-toggle__glass,
+  .motion-toggle:focus-visible .motion-toggle__glass {
+    opacity: 1;
+  }
+
   .motion-toggle__icon {
+    position: relative;
     inline-size: 0.7em;
     block-size: 0.7em;
   }
@@ -93,7 +106,6 @@ import { t } from "~/i18n";
     inset-block-start: calc(100% + var(--spacing-size-xxs));
     inset-inline-end: 0;
     border-radius: var(--spacing-size-xs);
-    background-color: var(--color-surface-control);
     padding: var(--spacing-size-xxs) var(--spacing-size-xs);
     font-size: var(--typography-scale-caption);
     white-space: nowrap;
