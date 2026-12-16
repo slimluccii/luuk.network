@@ -286,12 +286,11 @@ const { class: className, ...props } = Astro.props;
 
       position: fixed;
       z-index: 1;
-      inset-block-start: var(--header-block-size);
-      /* Clear of the menu button in the corner by the same space the button keeps from the edges:
-         its inset, its size (one control and its 1px border), that space again, and the end sun below the track (22px + 11px). */
+      /* Clear of the header controls and the menu button by the same space they keep from the edges,
+         plus the sun at each end of the track (22px out, 11px radius). */
+      inset-block-start: calc(var(--header-block-size) + 33px);
       inset-block-end: calc(
-        max(var(--spacing-size-m), env(safe-area-inset-bottom)) + 1.5 * var(--typography-scale-body) + 2 *
-          var(--spacing-size-xs) + 2px + var(--spacing-size-m) + 33px
+        max(var(--spacing-size-m), env(safe-area-inset-bottom)) + var(--control-block-size) + var(--spacing-size-m) + 33px
       );
       inset-inline-end: var(--spacing-size-s);
       inline-size: 20px;

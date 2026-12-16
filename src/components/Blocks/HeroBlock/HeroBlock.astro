@@ -31,7 +31,7 @@ const { block } = Astro.props;
     position: relative;
     isolation: isolate;
     /* Most of the first screen, so the next section starts below the fold, as in the design. */
-    min-block-size: calc(100svh - var(--header-block-size) - var(--spacing-size-xl));
+    min-block-size: calc(100svh - var(--spacing-size-xl));
     align-content: start;
     gap: var(--spacing-size-l);
     /* The whitespace above the heading in the design, scaled down with the column on small screens. */
@@ -42,19 +42,19 @@ const { block } = Astro.props;
     }
   }
 
-  /* In the right half below the heading, where the design keeps room next to the lead.
-     It stays inside the column: <main> clips anything that runs past it. */
+  /* Large, top right, behind the heading. <main> clips what runs past the column. */
   .hero-block__dial {
     position: absolute;
     z-index: -1;
-    inset-block-start: calc(min(10rem, 20cqi) + 4cqi);
-    inset-inline-end: 0;
-    inline-size: 58cqi;
+    inset-block-start: -10cqi;
+    inset-inline-end: -4cqi;
+    inline-size: 80cqi;
 
-    /* On narrow screens it sits in the empty space below the lead instead. */
+    /* On narrow screens it may run off the right edge. */
     @container (width <= 500px) {
-      inset-block: auto 0;
-      inline-size: 100cqi;
+      inset-block-start: -20cqi;
+      inset-inline-end: -30cqi;
+      inline-size: 120cqi;
     }
   }
 
