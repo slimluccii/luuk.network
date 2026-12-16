@@ -138,7 +138,7 @@ const menuItems = await getMenuItems(toLocale(locale));
     }
   }
 
-  @media (width <= 1000px) {
+  @media (width <= 800px) {
     /* Without JS the viewport scrolls onto the open menu; rtl keeps the page in view as it appears. */
     :global(html:not(.js-enabled)) {
       direction: rtl;
@@ -181,23 +181,23 @@ const menuItems = await getMenuItems(toLocale(locale));
     min-block-size: 100dvh;
     overflow-x: clip;
 
-    @container (width <= 1000px) {
+    @container (width <= 800px) {
       grid-template-columns: 100cqi;
     }
 
-    @container (width > 1000px) {
-      grid-template-columns: minmax(0, 200px) min(800px, 100%);
+    @container (width > 800px) {
+      grid-template-columns: minmax(0, 200px) minmax(0, 800px);
       grid-template-areas: "left center";
       justify-content: center;
     }
 
     @container (width > 1200px) {
-      grid-template-columns: minmax(0, 200px) min(800px, 100%) minmax(0, 200px);
+      grid-template-columns: minmax(0, 200px) minmax(0, 800px) minmax(0, 200px);
       grid-template-areas: "left center right";
     }
   }
 
-  @container (width > 1000px) {
+  @container (width > 800px) {
     .page > :global(.menu) {
       grid-area: left;
     }
@@ -207,7 +207,7 @@ const menuItems = await getMenuItems(toLocale(locale));
     }
   }
 
-  @container (width <= 1000px) {
+  @container (width <= 800px) {
     :global(html:not(.js-enabled)) .page {
       inline-size: max-content;
     }
