@@ -1,0 +1,246 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"div">;
+
+const { class: className, ...props } = Astro.props;
+
+// The dial is drawn flat in a 320-unit box around (0, 0), outer ring radius 100;
+// CSS tilts it into perspective. Ring radii follow the golden ratio.
+const TAU = Math.PI * 2;
+const PHI = (1 + Math.sqrt(5)) / 2;
+const R1 = 100;
+const R2 = R1 / PHI;
+const R3 = R1 / PHI ** 2;
+const R4 = R1 / PHI ** 3;
+const TOP = -Math.PI / 2;
+
+const round = (n: number) => Math.round(n * 100) / 100;
+const point = (r: number, angle: number) =>
+  `${round(Math.cos(angle) * r)} ${round(Math.sin(angle) * r)}`;
+const segment = (r0: number, a0: number, r1: number, a1: number) =>
+  `M${point(r0, a0)}L${point(r1, a1)}`;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+// A zero-length stroke with round caps draws a dot.
+const dots = (points: Array<[number, number]>) =>
+  points.map(([r, angle]) => `M${point(r, angle)}h0`).join("");
+
+// Graduation: 120 ticks, longer every 5th and every 30th.
+const minorTicks = range(120)
+  .filter((i) => i % 5 !== 0)
+  .map((i) => segment(R1, (i / 120) * TAU, R1 * 1.035, (i / 120) * TAU))
+  .join("");
+const majorTicks = range(120)
+  .filter((i) => i % 5 === 0)
+  .map((i) => {
+    const angle = (i / 120) * TAU;
+    return segment(R1, angle, R1 * (i % 30 === 0 ? 1.12 : 1.07), angle);
+  })
+  .join("");
+
+// Spokes fanning out beyond the dial, fading in five steps.
+const spokes = range(5).map((k) =>
+  range(48)
+    .map((i) => {
+      const angle = (i / 48) * TAU;
+      const r0 = R1 * (1.14 + k * 0.07);
+      return segment(r0, angle, r0 + R1 * 0.07, angle);
+    })
+    .join(""),
+);
+
+// Twelve-point star across the outer ring, skipping five points each chord.
+const star = range(12)
+  .map((i) =>
+    segment(R1 * 0.94, TOP + (i / 12) * TAU, R1 * 0.94, TOP + ((i + 5) / 12) * TAU),
+  )
+  .join("");
+
+// Woven band: chords crossing back and forth between two rings.
+const woven = range(36)
+  .map((i) => {
+    const angle = TOP + (i / 36) * TAU;
+    const shift = (3 / 36) * TAU;
+    return segment(R2 * 0.9, angle, R2, angle + shift) + segment(R2 * 0.9, angle, R2, angle - shift);
+  })
+  .join("");
+
+const innerSpokes = range(12)
+  .map((i) => segment(R4, TOP + (i / 12) * TAU, R2 * 0.9, TOP + (i / 12) * TAU))
+  .join("");
+
+const starPoints = dots(range(12).map((i) => [R1 * 0.94, TOP + (i / 12) * TAU]));
+
+// Rows of dots over part of the circle only, inside and outside the dial.
+const innerDots = range(3).map((row) =>
+  dots(
+    range(72)
+      .map((i) => (i / 72) * TAU)
+      .filter((angle) => Math.sin(angle - 1.1) >= 0.2 - row * 0.25)
+      .map((angle): [number, number] => [R3 + (R2 * 0.9 - R3) * (0.25 + row * 0.25), angle]),
+  ),
+);
+const outerDots = range(4).map((row) =>
+  dots(
+    range(150)
+      .map((i) => (i / 150) * TAU)
+      .filter((angle) => Math.cos(angle - 0.6) >= 0.35 + row * 0.12)
+      .map((angle): [number, number] => [R1 * (1.04 + row * 0.035), angle]),
+  ),
+);
+---
+
+{/* Two copies of the same drawing: a sharp one masked to the focal band and a blurred one around it. */}
+<div class:list={["hero-dial", className]} aria-hidden="true" {...props}>
+  {
+    ["sharp", "soft"].map((layer) => (
+      <div class={`hero-dial__layer hero-dial__layer--${layer}`}>
+        <svg class="hero-dial__svg" viewBox="-160 -160 320 320">
+          <g fill="none" stroke="currentColor">
+            {spokes.map((d, k) => (
+              <path d={d} stroke-width="0.5" opacity={round(0.26 * (1 - k / 5))} />
+            ))}
+            <path d={minorTicks} stroke-width="0.7" opacity="0.45" />
+            <path d={majorTicks} stroke-width="0.7" opacity="0.7" />
+            <circle r={R1} stroke-width="0.8" opacity="0.7" />
+            <circle r={R1 * 0.94} stroke-width="0.6" opacity="0.32" stroke-dasharray="1.64 1.64" />
+            <circle r={R2} stroke-width="0.8" opacity="0.65" />
+            <circle r={R2 * 0.9} stroke-width="0.6" opacity="0.52" />
+            <circle r={R3} stroke-width="0.7" opacity="0.58" />
+            <circle r={R4} stroke-width="1" opacity="0.78" />
+            <path d={star} stroke-width="0.6" opacity="0.29" />
+            <path d={woven} stroke-width="0.55" opacity="0.42" />
+            <path d={innerSpokes} stroke-width="0.6" opacity="0.36" />
+            <path d={starPoints} stroke-width="3.2" stroke-linecap="round" opacity="1" />
+            {innerDots.map((d, row) => (
+              <path d={d} stroke-width="1.6" stroke-linecap="round" opacity={round(0.7 - row * 0.14)} />
+            ))}
+            {outerDots.map((d, row) => (
+              <path d={d} stroke-width="1.4" stroke-linecap="round" opacity={round(0.56 - row * 0.1)} />
+            ))}
+          </g>
+        </svg>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { isMotionPaused, onMotionPausedChange } from "~/scripts/motion-preference";
+
+  // At rest the dial turns once every four minutes. Scrolling adds speed in
+  // proportion to how fast you scroll, which then eases back to the resting pace.
+  const REST_SPEED = 360 / 240;
+  const SCROLL_GAIN = 0.012;
+  const MAX_BOOST = 24;
+  const EASE_IN = 0.25;
+  const EASE_OUT = 1.6;
+
+  for (const dial of document.querySelectorAll<HTMLElement>(".hero-dial")) {
+    let angle = 0;
+    let boost = 0;
+    let scrollSpeed = 0;
+    let lastScrollY = scrollY;
+    let lastScrollTime = performance.now();
+    let lastFrame = performance.now();
+    let frame = 0;
+    let visible = true;
+    let paused = isMotionPaused();
+
+    addEventListener(
+      "scroll",
+      () => {
+        const now = performance.now();
+        const elapsed = Math.max(1, now - lastScrollTime) / 1000;
+        scrollSpeed = Math.abs(scrollY - lastScrollY) / elapsed;
+        lastScrollY = scrollY;
+        lastScrollTime = now;
+      },
+      { passive: true },
+    );
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      // Scroll speed fades on its own once scrolling stops.
+      if (now - lastScrollTime > 80) scrollSpeed *= Math.exp(-dt / 0.08);
+      const target = Math.min(MAX_BOOST, scrollSpeed * SCROLL_GAIN);
+      boost += (target - boost) * (1 - Math.exp(-dt / (target > boost ? EASE_IN : EASE_OUT)));
+      angle = (angle + (REST_SPEED + boost) * dt) % 360;
+      dial.style.setProperty("--dial-spin", `${angle}deg`);
+      frame = requestAnimationFrame(step);
+    };
+
+    const update = () => {
+      cancelAnimationFrame(frame);
+      if (visible && !paused && !document.hidden) {
+        lastFrame = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    };
+
+    onMotionPausedChange((value) => {
+      paused = value;
+      update();
+    });
+    document.addEventListener("visibilitychange", update);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(dial);
+    update();
+  }
+</script>
+
+<style>
+  .hero-dial {
+    --dial-spin: 0deg;
+
+    display: grid;
+    perspective: 1600px;
+    color: var(--color-brand-highlight);
+    pointer-events: none;
+    /* The far side (bottom) is dimmer, like the depth fade in the design. */
+    mask-image: linear-gradient(to bottom, #000 35%, rgb(0 0 0 / 0.45));
+  }
+
+  .hero-dial__layer {
+    grid-area: 1 / 1;
+  }
+
+  /* Depth of field: sharp in a band through the centre, the blurred copy everywhere else. */
+  .hero-dial__layer--sharp {
+    mask-image: linear-gradient(
+      166deg,
+      transparent 18%,
+      #000 40%,
+      #000 60%,
+      transparent 82%
+    );
+  }
+
+  .hero-dial__layer--soft {
+    filter: blur(2.4px);
+    mask-image: linear-gradient(
+      166deg,
+      #000 18%,
+      transparent 40%,
+      transparent 60%,
+      #000 82%
+    );
+  }
+
+  /* Leaning left, tilted with the top toward you, spinning in its own plane. */
+  .hero-dial__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+    transform: rotateZ(-14deg) rotateX(-49deg) rotateZ(var(--dial-spin));
+
+    /* Line widths stay in screen pixels whatever size the dial is drawn at. */
+    & :global(*) {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+</style>
