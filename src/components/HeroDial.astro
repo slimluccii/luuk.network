@@ -90,10 +90,10 @@ const outerDots = range(4).map((row) =>
 );
 ---
 
-{/* Two copies of the same drawing: a sharp one masked to the focal band and a blurred one around it. */}
+{/* Three copies of the same drawing, sharp, slightly blurred and more blurred, each masked to its own depth. */}
 <div class:list={["hero-dial", className]} aria-hidden="true" {...props}>
   {
-    ["sharp", "soft"].map((layer) => (
+    ["sharp", "mid", "far"].map((layer) => (
       <div class={`hero-dial__layer hero-dial__layer--${layer}`}>
         <svg class="hero-dial__svg" viewBox="-160 -160 320 320">
           <g fill="none" stroke="currentColor">
@@ -208,23 +208,40 @@ const outerDots = range(4).map((row) =>
     mask-image: linear-gradient(to bottom, #000 35%, rgb(0 0 0 / 0.45));
   }
 
+  /* Depth of field in three steps. Focus falls off away from a diagonal band through the centre and
+     outside the focus ellipse. Each copy gets the share of the dial at its depth, and the shares add up
+     to one everywhere, so no line is drawn twice where they cross over. */
   .hero-dial__layer {
+    --band-sharp: linear-gradient(166deg, transparent 26%, #000 40%, #000 60%, transparent 74%);
+    --band-not-sharp: linear-gradient(166deg, #000 26%, transparent 40%, transparent 60%, #000 74%);
+    --band-far: linear-gradient(166deg, #000 8%, transparent 22%, transparent 78%, #000 92%);
+    --band-not-far: linear-gradient(166deg, transparent 8%, #000 22%, #000 78%, transparent 92%);
+    --lens: var(--dial-focus-size) at var(--dial-focus-at);
+    --lens-sharp: radial-gradient(var(--lens), #000 80%, transparent 95%);
+    --lens-not-sharp: radial-gradient(var(--lens), transparent 80%, #000 95%);
+    --lens-far: radial-gradient(var(--lens), transparent 105%, #000 120%);
+    --lens-not-far: radial-gradient(var(--lens), #000 105%, transparent 120%);
+
     grid-area: 1 / 1;
   }
 
-  /* Depth of field: sharp in a band through the centre and inside the focus ellipse, the blurred copy everywhere else. */
+  /* In focus: inside the band and inside the ellipse. */
   .hero-dial__layer--sharp {
-    mask-image:
-      linear-gradient(166deg, transparent 18%, #000 40%, #000 60%, transparent 82%),
-      radial-gradient(var(--dial-focus-size) at var(--dial-focus-at), #000 85%, transparent);
+    mask-image: var(--band-sharp), var(--lens-sharp);
     mask-composite: intersect;
   }
 
-  .hero-dial__layer--soft {
-    filter: blur(2.4px);
-    mask-image:
-      linear-gradient(166deg, #000 18%, transparent 40%, transparent 60%, #000 82%),
-      radial-gradient(var(--dial-focus-size) at var(--dial-focus-at), transparent 85%, #000);
+  /* In between: neither in focus nor far out (the far and sharp shares never overlap). */
+  .hero-dial__layer--mid {
+    filter: blur(1.2px);
+    mask-image: var(--band-not-far), var(--lens-not-far), var(--band-not-sharp), var(--lens-not-sharp);
+    mask-composite: intersect, intersect, add, add;
+  }
+
+  /* Far out of focus: outside the band or outside the ellipse. */
+  .hero-dial__layer--far {
+    filter: blur(3px);
+    mask-image: var(--band-far), var(--lens-far);
   }
 
   /* Leaning left, tilted with the top toward you, spinning in its own plane. */
