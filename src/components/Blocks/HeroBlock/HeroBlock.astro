@@ -41,15 +41,20 @@ const { block } = Astro.props;
     }
   }
 
-  /* Large, behind the heading, its centre level with the middle of the hero and 60% to the
+  /* Large, behind the heading, its centre level with the middle of the hero and two thirds to the
      right, so it follows the centred content. The page clips what runs past its sides. */
   .hero-block__dial {
     position: absolute;
     z-index: -1;
     translate: 0 -50%;
     inset-block-start: 50%;
-    inset-inline-end: -60cqi;
+    inset-inline-end: -67cqi;
     inline-size: 200cqi;
+
+    /* Where the scroll marker sits beside the column, the dial goes out of focus behind it. */
+    @media (width > 1200px) {
+      --dial-focus-end: 64%;
+    }
 
     /* On narrow screens it may run off the right edge. */
     @container (width <= 500px) {
