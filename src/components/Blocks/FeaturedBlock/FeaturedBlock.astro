@@ -9,6 +9,9 @@ import SectionHeader from "~/components/SectionHeader.astro";
 import SectionTitle from "~/components/SectionTitle.astro";
 import Carousel from "~/components/Carousel.astro";
 import CarouselItem from "~/components/CarouselItem.astro";
+import SectionActions from "~/components/SectionActions.astro";
+import Button from "~/components/Button.astro";
+import { resolveLink } from "~/datocms/entries";
 import { getLocale } from "~/i18n";
 
 type Props = {
@@ -34,7 +37,9 @@ const items = resolved
   .filter((entry) => entry !== undefined)
   .map((entry) => entry.data as ItemData);
 
-const titleId = sectionId(Astro.locals, block.title);---
+const titleId = sectionId(Astro.locals, block.title);
+const seeAll = block.link ? await resolveLink(block.link) : undefined;
+---
 
 <Section>
   {
@@ -57,5 +62,13 @@ const titleId = sectionId(Astro.locals, block.title);---
       ))
     }
   </Carousel>
-
+  {
+    seeAll && (
+      <SectionActions>
+        <Button as="a" variant="secondary" icon={seeAll.icon} href={seeAll.href}>
+          {seeAll.label}
+        </Button>
+      </SectionActions>
+    )
+  }
 </Section>
