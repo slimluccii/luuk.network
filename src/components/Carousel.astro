@@ -89,19 +89,20 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       this.resizeObserver.disconnect();
     }
 
-    // Cards snap to the start edge, so an item's position is where its start lines up with it.
-    private itemStart(item: HTMLElement) {
-      const padding = parseFloat(getComputedStyle(this.scroller).scrollPaddingInlineStart) || 0;
-      return item.getBoundingClientRect().left - this.scroller.getBoundingClientRect().left + this.scroller.scrollLeft - padding;
+    private itemCenter(item: HTMLElement) {
+      const { left, width } = item.getBoundingClientRect();
+      return left - this.scroller.getBoundingClientRect().left + this.scroller.scrollLeft + width / 2;
     }
 
     private currentIndex() {
       const { scrollLeft, scrollWidth, clientWidth } = this.scroller;
-      // The last cards can't reach the start edge, so the end of the track counts as the last card.
+      // At either end the outer card can't reach the center, so the ends count as the first and last card.
+      if (scrollLeft <= 1) return 0;
       if (scrollLeft >= scrollWidth - clientWidth - 1) return this.items.length - 1;
+      const center = scrollLeft + clientWidth / 2;
       let nearest = 0;
       this.items.forEach((item, index) => {
-        if (Math.abs(this.itemStart(item) - scrollLeft) < Math.abs(this.itemStart(this.items[nearest]) - scrollLeft)) {
+        if (Math.abs(this.itemCenter(item) - center) < Math.abs(this.itemCenter(this.items[nearest]) - center)) {
           nearest = index;
         }
       });
@@ -112,7 +113,7 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       const item = this.items[Math.max(0, Math.min(index, this.items.length - 1))];
       if (!item) return;
       this.scroller.scrollTo({
-        left: this.itemStart(item),
+        left: this.itemCenter(item) - this.scroller.clientWidth / 2,
         behavior: reducedMotion.matches ? "auto" : "smooth",
       });
     }
@@ -152,7 +153,6 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
     margin: 0;
     /* Room for the cards' drop shadow, which the scroll container would clip. */
     padding: var(--spacing-size-s) var(--spacing-size-l);
-    scroll-padding-inline: var(--spacing-size-l);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     list-style-type: "";
