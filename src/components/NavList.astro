@@ -61,6 +61,11 @@ const { pathname } = Astro.url;
      current one gold, crowned and glowing, and a pop on hover. */
   .nav-list {
     --rail: 28px;
+    --ruler: color-mix(in srgb, var(--color-text-base) 18%, transparent);
+    /* Everything in the list is a multiple of the ruler's 5px, so each page's long tick and its node
+       land exactly on a fine tick: a link is --link tall, the links --gap apart. */
+    --link: 20px;
+    --gap: 15px;
 
     display: flex;
     position: relative;
@@ -68,25 +73,40 @@ const { pathname } = Astro.url;
     margin: 0;
     padding: 0;
     list-style: none;
-    gap: var(--spacing-size-s);
+    gap: var(--gap);
 
+    /* In the slide-out menu the links are tapped, so each is 50px tall and they touch. */
     @container (width <= 800px) {
-      gap: 0;
+      --link: 50px;
+      --gap: 0px;
     }
 
+    /* The ruler: a hairline with a fine tick every 5px, running 15px past the first and last link. */
     &::before {
       position: absolute;
-      inset-block: calc(-1 * var(--spacing-size-s));
+      inset-block: -15px;
       inset-inline-start: 0;
       inline-size: 12px;
       background:
         linear-gradient(var(--ruler), var(--ruler)) 0 0 / 1px 100% no-repeat,
-        repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 25px) 1px 0 / 8px 100%
-          no-repeat,
         repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 5px) 1px 0 / 4px 100%
           no-repeat;
       content: "";
-      --ruler: color-mix(in srgb, var(--color-text-base) 18%, transparent);
+    }
+  }
+
+  /* Each page's own long tick, level with the middle of its link. */
+  .nav-list > li {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset-block-start: calc(var(--link) / 2);
+      inset-inline-start: 1px;
+      background: var(--ruler);
+      inline-size: 9px;
+      block-size: 1px;
+      content: "";
     }
   }
 
@@ -104,14 +124,12 @@ const { pathname } = Astro.url;
     transition: var(--motion-feedback) ease;
     font-weight: 400;
     font-size: 0.875rem;
-    line-height: 1.4;
+    line-height: var(--link);
     letter-spacing: 0.14em;
     text-decoration: none;
     text-transform: uppercase;
 
-    /* In the slide-out menu the links are tapped: 44px tall, the padding taking the place of the gap. */
     @container (width <= 800px) {
-      padding-block: 0.6875rem;
       font-size: 1rem;
     }
 
@@ -196,8 +214,9 @@ const { pathname } = Astro.url;
   .nav-list__sublist {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-size-xs);
-    margin-block: var(--spacing-size-xs) 0;
+    /* Also in steps of 5px, so the links after it stay on the ruler's ticks. */
+    gap: 5px;
+    margin-block: 5px 0;
     padding: 0;
     list-style: none;
   }
@@ -208,6 +227,7 @@ const { pathname } = Astro.url;
     opacity: var(--opacity-muted);
     transition: var(--motion-feedback) ease;
     font-size: var(--typography-scale-caption);
+    line-height: 20px;
     text-decoration: none;
 
     &:hover {
