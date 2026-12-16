@@ -19,7 +19,7 @@ import Icon from "~/components/Icon.astro";
     --size: 1.75rem;
     /* Concentric with the card's corner: the inset plus the disc's radius equals the card's radius,
        less the card's 1px border, which the inset is measured inside of. */
-    --inset: calc(var(--corner-radius, var(--spacing-size-m)) - var(--size) / 2 - 1px);
+    --inset: calc(var(--corner-radius, var(--radius-card)) - var(--size) / 2 - 1px);
 
     display: grid;
     position: absolute;
@@ -44,7 +44,7 @@ import Icon from "~/components/Icon.astro";
 
     @media (prefers-reduced-motion: no-preference) {
       :global(.icon) {
-        animation: corner-arrow-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+        animation: corner-arrow-pop var(--motion-pop) var(--motion-easing-pop);
       }
     }
   }

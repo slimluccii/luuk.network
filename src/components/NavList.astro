@@ -86,7 +86,7 @@ const { pathname } = Astro.url;
         repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 5px) 1px 0 / 4px 100%
           no-repeat;
       content: "";
-      --ruler: rgb(245 245 242 / 0.18);
+      --ruler: color-mix(in srgb, var(--color-text-base) 18%, transparent);
     }
   }
 
@@ -121,9 +121,9 @@ const { pathname } = Astro.url;
       inset-block-start: 50%;
       inset-inline-start: calc(-1 * var(--rail));
       translate: -3px -50%;
-      border: 1px solid rgb(245 245 242 / 0.25);
+      border: 1px solid color-mix(in srgb, var(--color-text-base) 25%, transparent);
       border-radius: 50%;
-      background: radial-gradient(rgb(245 245 242 / 0.3) 0 1px, var(--color-surface-canvas) 1.5px);
+      background: radial-gradient(color-mix(in srgb, var(--color-text-base) 30%, transparent) 0 1px, var(--color-surface-canvas) 1.5px);
       inline-size: 7px;
       block-size: 7px;
       content: "";
@@ -156,7 +156,7 @@ const { pathname } = Astro.url;
 
     @media (prefers-reduced-motion: no-preference) {
       &:hover::before {
-        animation: nav-list-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+        animation: nav-list-pop var(--motion-pop) var(--motion-easing-pop);
       }
     }
   }

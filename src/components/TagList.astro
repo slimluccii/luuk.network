@@ -23,7 +23,7 @@ const { tags, class: className, ...attrs } = Astro.props;
   }
 
   .tag-list__tag {
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background-color: color-mix(in srgb, currentColor 10%, transparent);
     padding: 0.125em 0.75em;
     font-size: var(--typography-scale-caption);
