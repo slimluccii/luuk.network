@@ -6,12 +6,17 @@
  * The fill is translucent and blurs what is behind it, so the dust shows
  * through softly. Without backdrop-filter it is just translucent.
  *
- * Override --glass-fill, --glass-depth and --glass-drop per component.
+ * Override --glass-fill, --glass-depth and --glass-drop per component, and the
+ * edge's strength with --glass-edge-light (top left), --glass-edge (the rest of
+ * the rim) and --glass-edge-shade (bottom right).
  */
 .glass {
   --glass-fill: color-mix(in oklch, var(--color-surface-control) 40%, transparent);
   --glass-depth: inset 0 -2px 6px rgb(0 0 0 / 0.25);
   --glass-drop: 0 0 #0000;
+  --glass-edge-light: 0.3;
+  --glass-edge: 0;
+  --glass-edge-shade: 0.1;
 
   -webkit-backdrop-filter: blur(12px) saturate(1.6);
   backdrop-filter: blur(12px) saturate(1.6);
@@ -20,10 +25,10 @@
     linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box,
     linear-gradient(
         to bottom right,
-        rgb(255 255 255 / 0.3) 0%,
-        rgb(255 255 255 / 0.04) 20%,
-        transparent 35% 75%,
-        rgb(255 255 255 / 0.1) 100%
+        rgb(255 255 255 / var(--glass-edge-light)) 0%,
+        rgb(255 255 255 / max(var(--glass-edge), 0.04)) 20%,
+        rgb(255 255 255 / var(--glass-edge)) 35% 75%,
+        rgb(255 255 255 / var(--glass-edge-shade)) 100%
       )
       border-box;
   box-shadow:
