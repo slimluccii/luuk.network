@@ -347,7 +347,7 @@ const { class: className, ...props } = Astro.props;
 
   /* The gold copy is revealed from the top as you scroll (see the script); until then it stays hidden. */
   .scroll-marker__ruler--gold {
-    --ruler: rgb(255 214 140 / 0.8);
+    --ruler: color-mix(in srgb, var(--color-brand-primary) 80%, transparent);
 
     /* The first tick is the start itself, so it is gold even at the very top. */
     clip-path: inset(0 0 calc(100% - 1px) 0);
@@ -355,10 +355,10 @@ const { class: className, ...props } = Astro.props;
 
   /* A gold copy of the whole ruler that lights up for a moment when you reach a point. */
   .scroll-marker__ruler--flash {
-    --ruler: var(--color-brand-highlight);
+    --ruler: var(--color-brand-primary);
 
     opacity: 0;
-    filter: drop-shadow(0 0 3px rgb(255 214 140 / 0.8));
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-brand-primary) 80%, transparent));
 
     &[data-pop] {
       animation: scroll-marker-flash 0.6s ease-out;
@@ -377,9 +377,9 @@ const { class: className, ...props } = Astro.props;
     translate: -50% -50%;
     inset-block-start: 0;
     inset-inline-start: calc(var(--marker-line) + 0.5px);
-    border: 1px solid var(--color-brand-highlight);
+    border: 1px solid var(--color-brand-primary);
     border-radius: 50%;
-    background: radial-gradient(var(--color-brand-highlight) 0 1.5px, var(--color-surface-canvas) 2px);
+    background: radial-gradient(var(--color-brand-primary) 0 1.5px, var(--color-surface-canvas) 2px);
     inline-size: 7px;
     block-size: 7px;
     opacity: 0;
@@ -388,7 +388,7 @@ const { class: className, ...props } = Astro.props;
   .scroll-marker__beacon {
     display: none;
     opacity: 1;
-    box-shadow: 0 0 10px 1px rgb(255 214 140 / 0.35);
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
 
     &[data-pop] {
       animation: scroll-marker-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -414,7 +414,7 @@ const { class: className, ...props } = Astro.props;
     transition: opacity 0.2s ease;
     border-radius: 999px;
     padding: var(--spacing-size-xs) var(--spacing-size-s);
-    color: var(--color-brand-highlight);
+    color: var(--color-brand-primary);
     font-size: 0.75rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -462,13 +462,13 @@ const { class: className, ...props } = Astro.props;
 
     &:hover,
     &:focus-visible {
-      color: var(--color-brand-highlight);
+      color: var(--color-brand-primary);
     }
   }
 
   .scroll-marker__finial--start {
     inset-block-start: -22px;
-    color: rgb(255 214 140 / 0.9);
+    color: color-mix(in srgb, var(--color-brand-primary) 90%, transparent);
   }
 
   .scroll-marker__finial--end {
@@ -476,7 +476,7 @@ const { class: className, ...props } = Astro.props;
   }
 
   [data-complete] .scroll-marker__finial--end {
-    color: rgb(255 214 140 / 0.9);
+    color: color-mix(in srgb, var(--color-brand-primary) 90%, transparent);
   }
 
   /* Sun: a ring with a core and twelve rays, the cardinal ones longer, kept clear of the ruler's ends. */
@@ -499,7 +499,7 @@ const { class: className, ...props } = Astro.props;
       opacity: 0;
       transition: opacity var(--motion-feedback) ease;
       border-radius: 50%;
-      background: radial-gradient(rgb(255 214 140 / 0.55), rgb(255 214 140 / 0.15) 40%, transparent 70%);
+      background: radial-gradient(color-mix(in srgb, var(--color-brand-primary) 55%, transparent), color-mix(in srgb, var(--color-brand-primary) 15%, transparent) 40%, transparent 70%);
       content: "";
     }
 
@@ -508,7 +508,7 @@ const { class: className, ...props } = Astro.props;
       position: absolute;
       inset: 2px;
       opacity: 0;
-      border: 1px solid var(--color-brand-highlight);
+      border: 1px solid var(--color-brand-primary);
       border-radius: 50%;
       pointer-events: none;
       content: "";
@@ -596,16 +596,16 @@ const { class: className, ...props } = Astro.props;
 
     &:hover,
     &:focus-visible {
-      color: var(--color-brand-highlight);
+      color: var(--color-brand-primary);
     }
   }
 
   [data-passed] .scroll-marker__link {
-    color: rgb(255 214 140 / 0.55);
+    color: color-mix(in srgb, var(--color-brand-primary) 55%, transparent);
   }
 
   [data-current] .scroll-marker__link {
-    color: var(--color-brand-highlight);
+    color: var(--color-brand-primary);
   }
 
   /* The node sits on the line: a small ring with a core, which grows and gets a crown of ticks when current. */
@@ -631,21 +631,21 @@ const { class: className, ...props } = Astro.props;
     /* Crown: twelve short ticks around the node. */
     &::before {
       opacity: 0;
-      background: repeating-conic-gradient(var(--color-brand-highlight) 0 3deg, transparent 3deg 30deg);
+      background: repeating-conic-gradient(var(--color-brand-primary) 0 3deg, transparent 3deg 30deg);
       mask: radial-gradient(transparent 6px, #000 6.5px 9px, transparent 9.5px);
     }
   }
 
   [data-passed] .scroll-marker__node {
-    border-color: rgb(255 214 140 / 0.7);
-    background: radial-gradient(rgb(255 214 140 / 0.7) 0 1px, var(--color-surface-canvas) 1.5px);
+    border-color: color-mix(in srgb, var(--color-brand-primary) 70%, transparent);
+    background: radial-gradient(color-mix(in srgb, var(--color-brand-primary) 70%, transparent) 0 1px, var(--color-surface-canvas) 1.5px);
   }
 
   [data-current] .scroll-marker__node {
     /* A soft gold glow stays behind the current section. */
-    box-shadow: 0 0 10px 1px rgb(255 214 140 / 0.35);
-    border-color: var(--color-brand-highlight);
-    background: radial-gradient(var(--color-brand-highlight) 0 1.5px, var(--color-surface-canvas) 2px);
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
+    border-color: var(--color-brand-primary);
+    background: radial-gradient(var(--color-brand-primary) 0 1.5px, var(--color-surface-canvas) 2px);
     inline-size: 10px;
     block-size: 10px;
 
@@ -663,14 +663,14 @@ const { class: className, ...props } = Astro.props;
     }
 
     &::after {
-      border: 1px solid var(--color-brand-highlight);
+      border: 1px solid var(--color-brand-primary);
       animation: scroll-marker-ripple 0.6s ease-out forwards;
     }
   }
 
   @keyframes scroll-marker-pop {
     40% {
-      box-shadow: 0 0 22px 6px rgb(255 214 140 / 0.75);
+      box-shadow: 0 0 22px 6px color-mix(in srgb, var(--color-brand-primary) 75%, transparent);
       scale: 1.7;
     }
 

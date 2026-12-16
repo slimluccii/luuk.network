@@ -26,10 +26,10 @@ const { items, currentPageTitle } = Astro.props;
   </div>
 </nav>
 {/* #page is the sticky anchor in <Base>, so closing without JS keeps the scroll position. */}
-<Button as="a" variant="highlight" class="menu__close" href="#page" icon="xmark" iconOnly>
+<Button as="a" variant="primary" class="menu__close" href="#page" icon="xmark" iconOnly>
   {t("close")}
 </Button>
-<Button as="a" variant="highlight" class="menu__trigger" href="#navigation" icon="bars" iconOnly>
+<Button as="a" variant="primary" class="menu__trigger" href="#navigation" icon="bars" iconOnly>
   {t("menu")}
 </Button>
 
@@ -162,7 +162,7 @@ const { items, currentPageTitle } = Astro.props;
   @container (width <= 800px) {
     .menu {
       gap: var(--spacing-size-l);
-      border-inline-end: 1px solid var(--color-brand-neutral);
+      border-inline-end: 1px solid color-mix(in srgb, currentColor 12%, transparent);
       padding: var(--spacing-size-l);
       inline-size: var(--menu-width);
     }

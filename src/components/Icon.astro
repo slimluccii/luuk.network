@@ -33,7 +33,7 @@ const { name, title, class: className, ...props } = Astro.props;
   /* When its link or button is hovered or focused, an icon glows and pops like a node in the
      scroll marker; arrows also lean the way they point. */
   :global(:is(a, button, summary):is(:hover, :focus-visible)) > .icon {
-    filter: drop-shadow(0 0 4px rgb(255 214 140 / 0.55));
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-brand-primary) 55%, transparent));
   }
 
   @media (prefers-reduced-motion: no-preference) {
