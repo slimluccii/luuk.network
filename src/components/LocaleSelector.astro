@@ -44,22 +44,43 @@ const languageName = (locale: string) =>
 </div>
 
 <style>
+  /* Glass: a diagonal highlight on the edge plus a sheen on top and depth below. The edge is a
+     border-box gradient behind a transparent border, since border-image ignores border-radius. */
+  .locale-selector__toggle,
+  .locale-selector__list {
+    --glass-fill: var(--color-surface-control);
+
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box,
+      linear-gradient(
+          to bottom right,
+          rgb(255 255 255 / 0.3) 0%,
+          rgb(255 255 255 / 0.04) 20%,
+          transparent 35% 75%,
+          rgb(255 255 255 / 0.1) 100%
+        )
+        border-box,
+      linear-gradient(var(--glass-fill), var(--glass-fill)) border-box;
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 0.15),
+      inset 0 -2px 6px rgb(0 0 0 / 0.25);
+  }
+
   .locale-selector__toggle {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-size-xs);
-    transition: background-color var(--motion-feedback) ease;
     cursor: pointer;
-    border: 0;
     border-radius: 999px;
-    background-color: var(--color-surface-control);
     padding: var(--spacing-size-xs) var(--spacing-size-m);
     color: #fff;
     font: inherit;
+    font-weight: 400;
 
     &:hover,
     &:focus-visible {
-      background-color: color-mix(in oklch, var(--color-surface-control), #fff 8%);
+      --glass-fill: color-mix(in oklch, var(--color-surface-control), #fff 8%);
     }
   }
 
@@ -69,9 +90,7 @@ const languageName = (locale: string) =>
 
   .locale-selector__list {
     margin: 0;
-    border: 0;
     border-radius: var(--spacing-size-m);
-    background-color: var(--color-surface-control);
     padding: var(--spacing-size-xs);
     min-inline-size: 10rem;
     list-style: none;
