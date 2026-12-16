@@ -56,20 +56,28 @@ const { items, currentPageTitle } = Astro.props;
   function open() {
     lockedScrollY = window.scrollY;
     root.style.setProperty("--menu-scroll-y", `${lockedScrollY}px`);
+    // Where the middle of the screen is on the page, for the content to shrink toward. Kept after
+    // closing, so it grows back from the same point.
+    root.style.setProperty("--menu-focus-y", `${lockedScrollY + window.innerHeight / 2}px`);
     root.dataset.menuOpen = "";
     setOutsideInert(true);
     trigger.setAttribute("aria-expanded", "true");
     nav.focus({ preventScroll: true });
   }
 
-  function close() {
+  // Focus goes back to the trigger for keyboard and screen reader users. Safari also draws the focus
+  // ring on an element focused from script after a tap, so a close by pointer says to leave it out.
+  function close(byPointer = false) {
     delete root.dataset.menuOpen;
     root.style.removeProperty("--menu-scroll-y");
     window.scrollTo({ top: lockedScrollY, behavior: "instant" });
     setOutsideInert(false);
     trigger.setAttribute("aria-expanded", "false");
+    trigger.toggleAttribute("data-quiet-focus", byPointer);
     trigger.focus({ preventScroll: true });
   }
+
+  trigger.addEventListener("blur", () => trigger.removeAttribute("data-quiet-focus"));
 
   trigger.setAttribute("aria-controls", nav.id);
   trigger.setAttribute("aria-expanded", "false");
@@ -79,7 +87,8 @@ const { items, currentPageTitle } = Astro.props;
     if (isOpen()) {
       if (!nav.contains(target)) {
         event.preventDefault();
-        close();
+        // A click from the keyboard or a screen reader has no pointer position, and detail 0.
+        close(event.detail > 0);
       }
     } else if (target.closest('a[href="#navigation"]') && isNarrow()) {
       event.preventDefault();
@@ -149,6 +158,11 @@ const { items, currentPageTitle } = Astro.props;
 
   .menu__close {
     display: none;
+  }
+
+  /* See close() in the script: focus returned after a tap, where a ring would be noise. */
+  .menu__trigger[data-quiet-focus]:focus-visible {
+    outline: none;
   }
 
   .menu__trigger--hidden {

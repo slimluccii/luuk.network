@@ -7,6 +7,7 @@ import Button from "~/components/Button.astro";
 import Footer from "~/components/Footer.astro";
 import IconSprite from "~/components/IconSprite.astro";
 import LocaleSelector from "~/components/LocaleSelector.astro";
+import Logo from "~/components/Logo.astro";
 import MotionToggle from "~/components/MotionToggle.astro";
 import SpaceBackground from "~/components/SpaceBackground.astro";
 import ScrollMarker from "~/components/ScrollMarker.astro";
@@ -115,8 +116,13 @@ const menuItems = await getMenuItems(toLocale(locale));
         {/* #intro: the top of every page, where the scroll marker's first point leads. */}
         <div id="intro" class="content__layout">
           <header class="header">
-            {translations.length > 0 && <LocaleSelector current={locale} translations={translations} />}
-            <MotionToggle />
+            <a class="header__home" href={`/${locale}/`} aria-label={t("homepage")}>
+              <Logo />
+            </a>
+            <div class="header__controls">
+              {translations.length > 0 && <LocaleSelector current={locale} translations={translations} />}
+              <MotionToggle />
+            </div>
           </header>
 
           {
@@ -250,8 +256,15 @@ const menuItems = await getMenuItems(toLocale(locale));
       grid-area: 1 / 1;
     }
 
+    /* The page steps back behind the open menu: moved aside, dimmed, blurred and a little smaller.
+       It shrinks toward the middle of the screen, so what you were reading stays where it was. */
+    :global(.js-enabled) .content {
+      transform-origin: 50% var(--menu-focus-y, 50svh);
+    }
+
     :global(html[data-menu-open]) .content {
       translate: var(--menu-width) 0;
+      scale: 0.94;
       opacity: 0.4;
       filter: blur(8px);
     }
@@ -260,6 +273,7 @@ const menuItems = await getMenuItems(toLocale(locale));
       :global(.js-enabled) .content {
         transition:
           translate var(--motion-transition) ease,
+          scale var(--motion-transition) ease,
           opacity var(--motion-transition) ease,
           filter var(--motion-transition) ease;
       }
@@ -318,7 +332,31 @@ const menuItems = await getMenuItems(toLocale(locale));
     position: absolute;
     z-index: 1;
     inset-block-start: var(--spacing-size-m);
-    inset-inline-end: var(--spacing-size-m);
+    /* The logo lines up with the text below it, the controls keep the menu button's space from the edge. */
+    inset-inline: var(--spacing-size-l) var(--spacing-size-m);
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-size-s);
+  }
+
+  .header__home {
+    display: block;
+    transition: filter var(--motion-feedback) ease;
+    border-radius: 50%;
+    line-height: 0;
+
+    :global(.logo) {
+      block-size: var(--control-block-size);
+    }
+
+    &:hover,
+    &:focus-visible {
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-brand-primary) 55%, transparent));
+    }
+  }
+
+  .header__controls {
+    display: flex;
     align-items: start;
     gap: var(--spacing-size-s);
   }
