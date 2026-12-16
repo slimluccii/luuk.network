@@ -120,6 +120,7 @@ const token = await createFormToken(CONTACT_FORM_SECRET);
 
 <script>
   import { FriendlyCaptchaSDK } from "@friendlycaptcha/sdk";
+  import { currentTheme } from "~/scripts/theme-preference";
 
   document.querySelector<HTMLElement>("[data-contact-focus]")?.focus();
 
@@ -131,7 +132,8 @@ const token = await createFormToken(CONTACT_FORM_SECRET);
     const widget = new FriendlyCaptchaSDK().createWidget({
       element,
       sitekey: element.dataset.sitekey!,
-      theme: "dark",
+      // The theme of the page when the form loads; the widget cannot change it afterward.
+      theme: currentTheme(),
     });
 
     element.addEventListener("frc:widget.complete", () => {

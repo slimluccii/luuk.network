@@ -8,36 +8,39 @@ export default function designTokens(): AstroIntegration {
     name: "design-tokens",
     hooks: {
       "astro:config:setup": async ({ logger }) => {
-        const sb = new StyleDictionary(
-          {
-            source: ["src/tokens.json", "src/tokens/**/*.json"],
-            platforms: {
-              css: {
-                // Explicit pipeline: the default `css` group's `size/rem`
-                // would choke on `{ min, max }` objects and `color/css` would
-                // undo our oklch, so list only what we want.
-                transforms: ["attribute/cti", "name/kebab", "size/fluid-size", "color/oklch"],
-                buildPath: ".generated",
-                files: [
-                  {
-                    destination: "tokens.css",
-                    format: "css/variables",
-                    filter: (token) => token.$type !== "fluid-scale",
-                  },
-                ],
+        // Explicit pipeline: the default `css` group's `size/rem` would choke on `{ min, max }`
+        // objects and `color/css` would undo our oklch, so list only what we want.
+        const transforms = ["attribute/cti", "name/kebab", "size/fluid-size", "color/oklch"];
+        const build = async (source: string[], destination: string, selector: string) => {
+          const sd = new StyleDictionary(
+            {
+              source,
+              platforms: {
+                css: {
+                  transforms,
+                  buildPath: ".generated",
+                  files: [
+                    {
+                      destination,
+                      format: "css/variables",
+                      options: { selector },
+                      filter: (token) => token.$type !== "fluid-scale",
+                    },
+                  ],
+                },
               },
             },
-          },
-          {
-            verbosity: "silent",
-          },
-        );
-        await sb.hasInitialized;
+            { verbosity: "silent" },
+          );
+          await sd.hasInitialized;
+          sd.registerTransform(colorOklch);
+          sd.registerTransform(fluidSize);
+          await sd.buildAllPlatforms();
+        };
 
-        sb.registerTransform(colorOklch);
-        sb.registerTransform(fluidSize);
-
-        await sb.buildAllPlatforms();
+        await build(["src/tokens.json", "src/tokens/**/*.json"], "tokens.css", ":root");
+        // The light theme overrides a handful of colors; the script in <head> sets the attribute.
+        await build(["src/tokens.light.json"], "tokens.light.css", ':root[data-theme="light"]');
         logger.info("Generated");
       },
     },

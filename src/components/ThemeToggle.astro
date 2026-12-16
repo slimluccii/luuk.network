@@ -1,0 +1,110 @@
+---
+import Icon from "~/components/Icon.astro";
+import { t } from "~/i18n";
+---
+
+{/* Hidden without scripts, which is when the theme cannot change. */}
+<button
+  type="button"
+  class="theme-toggle"
+  hidden
+  data-theme-toggle
+  data-label-light={t("theme_light")}
+  data-label-dark={t("theme_dark")}
+>
+  {/* The glass surface fades in on hover and focus; a separate layer so it can fade. */}
+  <span class="theme-toggle__glass glass" aria-hidden="true"></span>
+  {/* The theme the button switches to: a sun in the dark, a moon in the light. */}
+  <Icon class="theme-toggle__icon theme-toggle__icon--light" name="light" />
+  <Icon class="theme-toggle__icon theme-toggle__icon--dark" name="dark" />
+  <span class="theme-toggle__label sr-only">{t("theme_light")}</span>
+  {/* A visual copy of the label; the sr-only one already names the button. */}
+  <span class="theme-toggle__tip glass" aria-hidden="true">{t("theme_light")}</span>
+</button>
+
+<script>
+  import { currentTheme, setTheme } from "~/scripts/theme-preference";
+
+  const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const texts = toggle?.querySelectorAll(".theme-toggle__label, .theme-toggle__tip");
+  if (toggle && texts) {
+    const render = () => {
+      const text = (currentTheme() === "dark" ? toggle.dataset.labelLight : toggle.dataset.labelDark) ?? "";
+      texts.forEach((element) => (element.textContent = text));
+    };
+    render();
+    toggle.addEventListener("click", () => {
+      setTheme(currentTheme() === "dark" ? "light" : "dark");
+      render();
+    });
+    toggle.hidden = false;
+  }
+</script>
+
+<style>
+  /* Quiet on purpose, like the motion toggle beside it, and as tall as the language menu. */
+  .theme-toggle {
+    display: grid;
+    position: relative;
+    place-items: center;
+    opacity: 0.6;
+    transition: opacity var(--motion-feedback) ease;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    padding: 0;
+    block-size: calc(1lh + 2 * var(--spacing-size-xs) + 2px);
+    aspect-ratio: 1;
+    color: var(--color-text-body);
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .theme-toggle__glass {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--motion-feedback) ease;
+    border-radius: inherit;
+  }
+
+  .theme-toggle:hover .theme-toggle__glass,
+  .theme-toggle:focus-visible .theme-toggle__glass {
+    opacity: 1;
+  }
+
+  .theme-toggle__icon {
+    position: relative;
+  }
+
+  :global(:root:not([data-theme="light"])) .theme-toggle__icon--dark,
+  :global(:root[data-theme="light"]) .theme-toggle__icon--light {
+    display: none;
+  }
+
+  .theme-toggle__tip {
+    position: absolute;
+    opacity: 0;
+    transition: opacity var(--motion-feedback) ease;
+    inset-block-start: calc(100% + var(--spacing-size-xxs));
+    inset-inline-end: 0;
+    border-radius: var(--spacing-size-xs);
+    padding: var(--spacing-size-xxs) var(--spacing-size-xs);
+    font-size: var(--typography-scale-caption);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .theme-toggle:hover .theme-toggle__tip,
+  .theme-toggle:focus-visible .theme-toggle__tip {
+    opacity: 1;
+  }
+</style>

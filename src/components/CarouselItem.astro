@@ -54,7 +54,7 @@ const { href, title, description, cover } = Astro.props;
 
   .carousel-item__area {
     --glass-fill: color-mix(in oklch, var(--color-surface-card) 55%, transparent);
-    --glass-depth: inset 0 -6px 16px rgb(0 0 0 / 0.25);
+    --glass-depth: inset 0 -6px 16px var(--glass-shade);
     --glass-drop: 4px 4px 4px rgb(0 0 0 / 0.2);
 
     display: flex;

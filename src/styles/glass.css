@@ -9,10 +9,25 @@
  * Override --glass-fill, --glass-depth and --glass-drop per component, and the
  * edge's strength with --glass-edge-light (top left), --glass-edge (the rest of
  * the rim) and --glass-edge-shade (bottom right).
+ *
+ * Per theme: in the dark the rim and sheen are light catching the glass; on the light theme's
+ * paper the rim is an ink hairline, the sheen is brighter and the depth is a soft warm shadow.
  */
+:root {
+  --glass-rim: 255 255 255;
+  --glass-sheen: rgb(255 255 255 / 0.15);
+  --glass-shade: rgb(0 0 0 / 0.25);
+}
+
+:root[data-theme="light"] {
+  --glass-rim: 27 29 34;
+  --glass-sheen: rgb(255 255 255 / 0.8);
+  --glass-shade: rgb(70 50 20 / 0.1);
+}
+
 .glass {
   --glass-fill: color-mix(in oklch, var(--color-surface-control) 40%, transparent);
-  --glass-depth: inset 0 -2px 6px rgb(0 0 0 / 0.25);
+  --glass-depth: inset 0 -2px 6px var(--glass-shade);
   --glass-drop: 0 0 #0000;
   --glass-edge-light: 0.5;
   --glass-edge: 0.09;
@@ -25,14 +40,14 @@
     linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box,
     linear-gradient(
         to bottom right,
-        rgb(255 255 255 / var(--glass-edge-light)) 0%,
-        rgb(255 255 255 / max(var(--glass-edge), 0.04)) 20%,
-        rgb(255 255 255 / var(--glass-edge)) 35% 75%,
-        rgb(255 255 255 / var(--glass-edge-shade)) 100%
+        rgb(var(--glass-rim) / var(--glass-edge-light)) 0%,
+        rgb(var(--glass-rim) / max(var(--glass-edge), 0.04)) 20%,
+        rgb(var(--glass-rim) / var(--glass-edge)) 35% 75%,
+        rgb(var(--glass-rim) / var(--glass-edge-shade)) 100%
       )
       border-box;
   box-shadow:
     var(--glass-drop),
-    inset 0 1px 1px rgb(255 255 255 / 0.15),
+    inset 0 1px 1px var(--glass-sheen),
     var(--glass-depth);
 }
