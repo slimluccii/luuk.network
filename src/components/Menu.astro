@@ -1,6 +1,5 @@
 ---
 import Button from "~/components/Button.astro";
-import LocaleSelector from "~/components/LocaleSelector.astro";
 import Logo from "~/components/Logo.astro";
 import NavList from "~/components/NavList.astro";
 import type { MenuItem } from "~/datocms/menu";
@@ -9,11 +8,9 @@ import { t } from "~/i18n";
 interface Props {
   items: MenuItem[];
   currentPageTitle?: string;
-  locale: string;
-  translations: Array<{ locale: string; path: string }>;
 }
 
-const { items, currentPageTitle, locale, translations } = Astro.props;
+const { items, currentPageTitle } = Astro.props;
 ---
 
 {/* Also the skip link target, hence the id and tabindex. */}
@@ -27,11 +24,6 @@ const { items, currentPageTitle, locale, translations } = Astro.props;
   <div class="menu__items">
     <NavList items={items} currentPageTitle={currentPageTitle} showSubList />
   </div>
-  {
-    translations.length > 0 && (
-      <LocaleSelector current={locale} translations={translations} />
-    )
-  }
 </nav>
 {/* #page is the sticky anchor in <Base>, so closing without JS keeps the scroll position. */}
 <Button as="a" variant="highlight" class="menu__close" href="#page" icon="xmark" iconOnly>
@@ -176,11 +168,6 @@ const { items, currentPageTitle, locale, translations } = Astro.props;
     }
 
     .menu__logo {
-      align-self: start;
-    }
-
-    /* Leaves room beside it for the close button. */
-    .menu > :global(.locale-selector) {
       align-self: start;
     }
 
