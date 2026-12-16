@@ -26,7 +26,7 @@ const wallStyles = wallStylesFor(Astro.url.pathname);
     markMotionAvailable();
 
     // One carving per section, changing as its heading reaches the middle of the screen. The hero
-    // above the first heading has none, so the wall only appears once the dial has scrolled away.
+    // above the first heading has none.
     const styles = (canvas!.dataset.wallStyles ?? "").split(" ").filter(Boolean) as WallStyle[];
     const panels = (): WallPanel[] =>
       [...document.querySelectorAll<HTMLElement>("main h2")].map((heading, i) => ({
@@ -36,7 +36,9 @@ const wallStyles = wallStylesFor(Astro.url.pathname);
     let pending = 0;
     new ResizeObserver(() => {
       clearTimeout(pending);
-      pending = window.setTimeout(() => dust.setWall(panels()), 200);
+      // On a page with the hero dial, the wall never shows behind it. The tilted drawing, not the
+      // dial's square box, marks where it is.
+      pending = window.setTimeout(() => dust.setWall(panels(), document.querySelector(".hero-dial__svg")), 200);
     }).observe(document.body);
   } else {
     canvas?.remove();

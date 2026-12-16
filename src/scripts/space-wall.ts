@@ -10,7 +10,8 @@ import { WALL_STYLES, type WallStyle } from "./wall-ornaments";
 /** A section's carving, from where the section starts on the page (its heading, in page pixels). */
 export type WallPanel = { top: number; style: WallStyle };
 
-export type WallLight = { x: number; y: number; on: number; radius: number };
+/** The light on the wall; the wall only shows below `below` (a screen y), fading in under it. */
+export type WallLight = { x: number; y: number; on: number; radius: number; below: number };
 
 // The light hangs this far in front of the wall, in CSS pixels.
 const LIGHT_HEIGHT = 150;
@@ -88,6 +89,7 @@ uniform float uMix;
 uniform vec3 uLight;
 uniform float uRadius;
 uniform float uOn;
+uniform float uBelow;
 ${NOISE}
 void main() {
   // Crumbling: the old carving breaks up in irregular chunks, the new one shows where it fell away,
@@ -106,7 +108,7 @@ void main() {
   float d = length(toLight);
   vec3 l = toLight / d;
   float fall = 1.0 / (1.0 + (d * d) / (uRadius * uRadius));
-  fall *= fall * uOn;
+  fall *= fall * uOn * smoothstep(uBelow, uBelow + 160.0, vPos.y);
   float diffuse = max(dot(n, l), 0.0);
   float glint = pow(max(dot(n, normalize(l + vec3(0, 0, 1))), 0.0), 48.0);
   vec3 stone = vec3(0.070, 0.078, 0.095);
@@ -280,6 +282,7 @@ export function createWall(gl: WebGLRenderingContext) {
       gl.uniform1f(uniform(light, "uRadius"), lamp.radius);
       gl.uniform1f(uniform(light, "uOn"), lamp.on);
       gl.uniform1f(uniform(light, "uMix"), mix);
+      gl.uniform1f(uniform(light, "uBelow"), Math.max(-1e4, lamp.below));
       gl.uniform4f(uniform(light, "uRect"), 0, 0, width, height);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, to);
