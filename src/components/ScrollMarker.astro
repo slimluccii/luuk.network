@@ -287,7 +287,7 @@ const { class: className, ...props } = Astro.props;
     z-index: -1;
     inset: -10px;
     opacity: 0;
-    transition: opacity var(--motion-transition) ease;
+    transition: opacity var(--motion-feedback) ease;
     border-radius: 50%;
     background: radial-gradient(rgb(255 214 140 / 0.55), rgb(255 214 140 / 0.15) 40%, transparent 70%);
     content: "";
@@ -299,15 +299,16 @@ const { class: className, ...props } = Astro.props;
   }
 
   .scroll-marker__finial[data-pop] svg {
-    animation: scroll-marker-finial-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+    animation: scroll-marker-finial-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
   .scroll-marker__finial[data-pop]::before {
-    animation: scroll-marker-finial-glow 0.7s ease-out;
+    /* Same timing and curve as a section node's pop, so both feel like one gesture. */
+    animation: scroll-marker-finial-glow 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
   @keyframes scroll-marker-finial-glow {
-    30% {
+    40% {
       opacity: 1;
       scale: 1.7;
     }
