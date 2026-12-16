@@ -302,7 +302,8 @@ const { class: className, ...props } = Astro.props;
         block-size: auto;
       }
 
-      .scroll-marker__name {
+      /* Through the track, so it outranks the label styles further down. */
+      .scroll-marker__track .scroll-marker__name {
         display: none;
       }
     }
@@ -575,9 +576,23 @@ const { class: className, ...props } = Astro.props;
     color: rgb(245 245 242 / 0.35);
     font-size: 0.75rem;
     letter-spacing: 0.16em;
+    line-height: 1.35;
     text-decoration: none;
     text-transform: uppercase;
-    white-space: nowrap;
+
+    /* A long title wraps within the column, to two lines at most: sections sit at least one long
+       tick (50px) apart and two lines stay under that, so a label never runs into the next one.
+       The full title stays in the link for assistive technology. */
+    .scroll-marker__name {
+      display: -webkit-box;
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-wrap: balance;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
 
     &:hover,
     &:focus-visible {
