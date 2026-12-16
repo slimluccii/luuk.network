@@ -2,15 +2,18 @@
 import Button from "~/components/Button.astro";
 import Logo from "~/components/Logo.astro";
 import NavList from "~/components/NavList.astro";
+import Preferences from "~/components/Preferences.astro";
 import type { MenuItem } from "~/datocms/menu";
 import { t } from "~/i18n";
 
 interface Props {
   items: MenuItem[];
   currentPageTitle?: string;
+  locale: string;
+  translations: Array<{ locale: string; path: string }>;
 }
 
-const { items, currentPageTitle } = Astro.props;
+const { items, currentPageTitle, locale, translations } = Astro.props;
 ---
 
 {/* Also the skip link target, hence the id and tabindex. */}
@@ -24,6 +27,8 @@ const { items, currentPageTitle } = Astro.props;
   <div class="menu__items">
     <NavList items={items} currentPageTitle={currentPageTitle} showSubList />
   </div>
+  {/* Only in the narrow layout; the wide one has them behind a button in the header. */}
+  <Preferences class="menu__preferences" current={locale} translations={translations} />
 </nav>
 {/* #page is the sticky anchor in <Base>, so closing without JS keeps the scroll position. */}
 <Button as="a" class="menu__close" href="#page" icon="xmark" iconOnly>
@@ -183,6 +188,8 @@ const { items, currentPageTitle } = Astro.props;
       border-inline-end: 1px solid color-mix(in srgb, currentColor 12%, transparent);
       padding: var(--spacing-size-l);
       inline-size: var(--menu-width);
+      /* The preferences sit below the list, which can be more than a short screen holds. */
+      overflow-y: auto;
     }
 
     /* The logo keeps the menu's padding on the left; the nav's ruler runs down from its centre. */
@@ -195,6 +202,11 @@ const { items, currentPageTitle } = Astro.props;
     .menu__items {
       align-items: flex-start;
       margin-inline-start: calc(var(--logo-size) / 2 - 0.5px);
+    }
+
+    /* Runs into the menu's padding on the right, so the three themes fit on one line. */
+    .menu :global(.menu__preferences) {
+      margin-inline-end: calc(var(--spacing-size-s) - var(--spacing-size-l));
     }
 
     :global(html:not(.js-enabled)) .menu:not(:target) {
@@ -249,7 +261,8 @@ const { items, currentPageTitle } = Astro.props;
       padding: var(--spacing-size-xs);
     }
 
-    .menu__logo {
+    .menu__logo,
+    .menu :global(.menu__preferences) {
       display: none;
     }
 

@@ -1,0 +1,66 @@
+---
+import type { ComponentProps, HTMLAttributes } from "astro/types";
+import Icon from "~/components/Icon.astro";
+import Preferences from "~/components/Preferences.astro";
+import { t } from "~/i18n";
+
+type Props = HTMLAttributes<"div"> & Pick<ComponentProps<typeof Preferences>, "current" | "translations">;
+
+const { current, translations, class: className, ...props } = Astro.props;
+const panelId = `preferences-${crypto.randomUUID()}`;
+---
+
+{/* The preferences behind one button. It shows the language's code, the choice a visitor may need at once. */}
+<div {...props} class:list={["preferences-menu", className]}>
+  <button type="button" class="preferences-menu__toggle glass" popovertarget={panelId}>
+    <span class="sr-only">{t("preferences")}</span>
+    <span aria-hidden="true">{current.toUpperCase()}</span>
+    <Icon class="preferences-menu__icon" name="chevron-down" />
+  </button>
+  <Preferences
+    id={panelId}
+    class="preferences-menu__panel glass"
+    popover
+    current={current}
+    translations={translations}
+  />
+</div>
+
+<style>
+  .preferences-menu__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-size-xs);
+    cursor: pointer;
+    border-radius: var(--radius-pill);
+    padding: var(--spacing-size-xs) var(--spacing-size-m);
+    color: var(--color-text-body);
+    font: inherit;
+    font-weight: 400;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      --glass-fill: color-mix(in oklch, var(--color-surface-control) 60%, transparent);
+    }
+  }
+
+  .preferences-menu__icon {
+    font-size: 0.75em;
+  }
+
+  .preferences-menu :global(.preferences-menu__panel) {
+    margin: 0;
+    border-radius: var(--radius-card);
+    padding: var(--spacing-size-s) var(--spacing-size-m);
+    min-inline-size: 14rem;
+    color: var(--color-text-body);
+
+    /* Without anchor positioning the popover keeps its default centered position. */
+    @supports (position-area: block-end) {
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block, flip-inline;
+      margin-block-start: var(--spacing-size-xs);
+    }
+  }
+</style>

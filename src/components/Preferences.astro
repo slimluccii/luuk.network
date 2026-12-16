@@ -1,0 +1,198 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "~/components/Icon.astro";
+import { t } from "~/i18n";
+
+type Props = HTMLAttributes<"div"> & {
+  current: string;
+  translations: Array<{ locale: string; path: string }>;
+};
+
+const { current, translations, class: className, ...props } = Astro.props;
+const locales = [...translations].sort((a, b) => a.locale.localeCompare(b.locale));
+// The page shows this more than once, in the header and in the menu, so the ids differ per copy.
+const id = crypto.randomUUID();
+const themes = [
+  { value: "system", icon: "system", label: t("theme_system") },
+  { value: "light", icon: "light", label: t("theme_light") },
+  { value: "dark", icon: "dark", label: t("theme_dark") },
+] as const;
+
+// Endonym (the language's own name), so each option reads naturally to a
+// speaker of that language: "English", "Nederlands".
+const languageName = (locale: string) =>
+  new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale.toUpperCase();
+---
+
+{/* How a visitor wants to read the site: in which language, in which theme, with or without motion. */}
+<div {...props} class:list={["preferences", className]}>
+  {
+    locales.length > 0 && (
+      <div class="preferences__group" role="group" aria-labelledby={`language-${id}`}>
+        <p id={`language-${id}`} class="preferences__label">
+          {t("language")}
+        </p>
+        <ul class="preferences__options" role="list">
+          {locales.map(({ locale, path }) => (
+            <li>
+              <a
+                class="preferences__option link-plain"
+                href={path}
+                hreflang={locale}
+                lang={locale}
+                aria-current={locale === current ? "page" : undefined}
+              >
+                {languageName(locale)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  {/* Hidden without scripts, which is when the theme cannot change. */}
+  <div class="preferences__group" role="group" aria-labelledby={`theme-${id}`} hidden data-preferences-theme>
+    <p id={`theme-${id}`} class="preferences__label">{t("theme")}</p>
+    <ul class="preferences__options" role="list">
+      {
+        themes.map(({ value, icon, label }) => (
+          <li>
+            <button type="button" class="preferences__option" data-theme-choice={value}>
+              <Icon name={icon} />
+              {label}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {/* Hidden until the background runs: without it there is no motion to pause. */}
+  <div class="preferences__group" role="group" aria-labelledby={`motion-${id}`} hidden data-preferences-motion>
+    <p id={`motion-${id}`} class="preferences__label">{t("motion")}</p>
+    <button
+      type="button"
+      class="preferences__option"
+      data-motion-toggle
+      data-label-pause={t("motion_pause")}
+      data-label-play={t("motion_play")}
+    >
+      <span class="preferences__motion-icon" aria-hidden="true"></span>
+      <span data-motion-label>{t("motion_pause")}</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  import {
+    isMotionPaused,
+    onMotionAvailable,
+    onMotionPausedChange,
+    setMotionPaused,
+  } from "~/scripts/motion-preference";
+  import { setThemeChoice, themeChoice, type ThemeChoice } from "~/scripts/theme-preference";
+
+  // Every copy on the page shows the same choices, so a change in one is drawn in all of them.
+  const themeOptions = document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]");
+  const renderTheme = () => {
+    const choice = themeChoice();
+    themeOptions.forEach((option) =>
+      option.setAttribute("aria-pressed", String(option.dataset.themeChoice === choice)),
+    );
+  };
+  renderTheme();
+  themeOptions.forEach((option) =>
+    option.addEventListener("click", () => {
+      setThemeChoice(option.dataset.themeChoice as ThemeChoice);
+      renderTheme();
+    }),
+  );
+  document.querySelectorAll<HTMLElement>("[data-preferences-theme]").forEach((group) => (group.hidden = false));
+
+  const motionToggles = document.querySelectorAll<HTMLButtonElement>("[data-motion-toggle]");
+  const renderMotion = (paused: boolean) =>
+    motionToggles.forEach((toggle) => {
+      // The label and the icon name the action the button takes.
+      const label = toggle.querySelector("[data-motion-label]");
+      if (label) label.textContent = (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? "";
+      toggle.dataset.paused = String(paused);
+    });
+  renderMotion(isMotionPaused());
+  onMotionPausedChange(renderMotion);
+  motionToggles.forEach((toggle) => toggle.addEventListener("click", () => setMotionPaused(!isMotionPaused())));
+  onMotionAvailable(() =>
+    document.querySelectorAll<HTMLElement>("[data-preferences-motion]").forEach((group) => (group.hidden = false)),
+  );
+</script>
+
+<style>
+  /* No display of its own on the root: it can be a popover, which is hidden through display. */
+  .preferences__group {
+    &[hidden] {
+      display: none;
+    }
+
+    & + & {
+      margin-block-start: var(--spacing-size-s);
+    }
+  }
+
+  .preferences__label {
+    opacity: var(--opacity-muted);
+    margin: 0;
+    font-size: var(--typography-scale-label);
+    letter-spacing: var(--typography-tracking-label);
+    text-transform: uppercase;
+  }
+
+  .preferences__options {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-size-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .preferences__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-size-xxs);
+    opacity: var(--opacity-muted);
+    transition: opacity var(--motion-feedback) ease;
+    cursor: pointer;
+    border: 0;
+    background: none;
+    padding: var(--spacing-size-xs) 0;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+
+    &:is([aria-current="page"], [aria-pressed="true"]) {
+      opacity: 1;
+      color: var(--color-text-link);
+      font-weight: 500;
+    }
+  }
+
+  .preferences__motion-icon {
+    inline-size: 0.7em;
+    block-size: 0.7em;
+  }
+
+  /* Two bars while moving, a triangle while paused. */
+  [data-paused="false"] .preferences__motion-icon {
+    box-sizing: border-box;
+    border-inline: 0.24em solid currentColor;
+  }
+
+  [data-paused="true"] .preferences__motion-icon {
+    clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+    background-color: currentColor;
+  }
+</style>
