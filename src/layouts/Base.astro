@@ -106,8 +106,8 @@ const menuItems = await getMenuItems(toLocale(locale));
         <span id="page" class="page-anchor"></span>
         <div class="content__layout">
           <header class="header">
-            <MotionToggle />
             {translations.length > 0 && <LocaleSelector current={locale} translations={translations} />}
+            <MotionToggle />
           </header>
 
           {
