@@ -9,6 +9,9 @@
  * grains never clump and the motion never visibly loops.
  */
 
+import { pointerLight } from "./pointer-light";
+import { createWall, type WallPanel } from "./space-wall";
+
 const TAU = Math.PI * 2;
 const PHI = (1 + Math.sqrt(5)) / 2;
 const GOLDEN_ANGLE = TAU * (1 - 1 / PHI);
@@ -113,42 +116,44 @@ type Pass = {
 };
 
 /** Draws batches of points (x, y, radius, alpha, stretch, angle) on one canvas. */
-function createPointRenderer(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl", { antialias: false, alpha: true });
-  if (!gl) return undefined;
-
+function createPointRenderer(gl: WebGLRenderingContext, canvas: HTMLCanvasElement) {
   const program = gl.createProgram()!;
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER));
   gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
-  gl.useProgram(program);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const buffer = gl.createBuffer();
   const position = gl.getAttribLocation(program, "aPosition");
   const shape = gl.getAttribLocation(program, "aShape");
-  gl.enableVertexAttribArray(position);
-  gl.enableVertexAttribArray(shape);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 24, 0);
-  gl.vertexAttribPointer(shape, 4, gl.FLOAT, false, 24, 8);
   const resolution = gl.getUniformLocation(program, "uResolution");
   const pixelRatio = gl.getUniformLocation(program, "uPixelRatio");
   const color = gl.getUniformLocation(program, "uColor");
   const soft = gl.getUniformLocation(program, "uSoft");
 
+  let size: [number, number, number] = [1, 1, 1];
   return {
     resize(width: number, height: number, ratio: number) {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(resolution, width, height);
-      gl.uniform1f(pixelRatio, ratio);
+      size = [width, height, ratio];
     },
-    draw(passes: Pass[]) {
+    clear() {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
+    },
+    draw(passes: Pass[]) {
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.enableVertexAttribArray(position);
+      gl.enableVertexAttribArray(shape);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(shape, 4, gl.FLOAT, false, 24, 8);
+      gl.uniform2f(resolution, size[0], size[1]);
+      gl.uniform1f(pixelRatio, size[2]);
       for (const pass of passes) {
         gl.uniform3f(color, pass.rgb[0] / 255, pass.rgb[1] / 255, pass.rgb[2] / 255);
         gl.uniform1f(soft, pass.soft ? 1 : 0);
@@ -161,6 +166,8 @@ function createPointRenderer(canvas: HTMLCanvasElement) {
 
 export type SpaceDust = {
   setPaused(paused: boolean): void;
+  /** The sections' carvings on the wall behind the dust. */
+  setWall(panels: WallPanel[]): void;
 };
 
 /**
@@ -172,9 +179,17 @@ export function startSpaceDust(
   paused: boolean,
   foreground?: HTMLCanvasElement,
 ): SpaceDust | undefined {
-  const renderer = createPointRenderer(canvas);
-  if (!renderer) return undefined;
-  const front = foreground && createPointRenderer(foreground);
+  const context = (target: HTMLCanvasElement) =>
+    target.getContext("webgl", { antialias: false, alpha: true }) ?? undefined;
+  const gl = context(canvas);
+  const renderer = gl && createPointRenderer(gl, canvas);
+  if (!gl || !renderer) return undefined;
+  const frontGl = foreground && context(foreground);
+  const front = frontGl && createPointRenderer(frontGl, foreground!);
+  // The wall shares the dust's canvas and light, drawn first so the dust floats in front of it.
+  // Both use one program each on the same context, so every draw sets its own program and inputs.
+  const wall = createWall(gl);
+  let wallPanels: WallPanel[] = [];
 
   // Two draw passes, far (cool) and near (white), so color needs no per-grain attribute.
   const far = new Float32Array(MAX_GRAINS * 6);
@@ -192,6 +207,7 @@ export function startSpaceDust(
     height = canvas.clientHeight;
     renderer!.resize(width, height, ratio);
     front?.resize(width, height, ratio);
+    wall?.setPanels(wallPanels, width, height);
     const focal = Math.min(width, height) * 0.6;
     grainCount = Math.round(
       Math.min(MAX_GRAINS, Math.max(MIN_GRAINS, PROTOTYPE_GRAINS * (focal / PROTOTYPE_FOCAL) ** 2)),
@@ -258,35 +274,7 @@ export function startSpaceDust(
     lens.spin = -lens.spin;
   }
 
-  let pointerX = -1e4;
-  let pointerY = -1e4;
   let pointerOn = 0;
-  let pointerTarget = 0;
-  addEventListener(
-    "pointermove",
-    (event) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      pointerTarget = 1;
-    },
-    { passive: true },
-  );
-  addEventListener(
-    "pointerdown",
-    (event) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      pointerTarget = 1;
-    },
-    { passive: true },
-  );
-  // A finger lifting, or a touch turning into a scroll, leaves the dust to glow out.
-  const release = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse") pointerTarget = 0;
-  };
-  addEventListener("pointerup", release, { passive: true });
-  addEventListener("pointercancel", release, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => (pointerTarget = 0));
 
   let time = 0;
   let last = performance.now();
@@ -297,7 +285,7 @@ export function startSpaceDust(
     last = now;
     const dt = paused ? 0 : realDelta / SLOWDOWN;
     time += dt;
-    pointerOn += (pointerTarget - pointerOn) * 0.04;
+    pointerOn += ((pointerLight.shining ? 1 : 0) - pointerOn) * 0.04;
 
     const focal = Math.min(width, height) * 0.6;
     const centerX = width / 2;
@@ -409,7 +397,7 @@ export function startSpaceDust(
         }
       }
 
-      const distance = Math.hypot(sx - pointerX, sy - pointerY);
+      const distance = Math.hypot(sx - pointerLight.x, sy - pointerLight.y);
       const target = pointerOn * Math.exp(-(distance * distance) / (lightRadius * lightRadius));
       g.lit += (target - g.lit) * (target > g.lit ? 0.1 : 0.02);
 
@@ -431,6 +419,13 @@ export function startSpaceDust(
       out[o + 5] = angle;
     }
 
+    renderer!.clear();
+    wall?.draw(width, height, scrollY, {
+      x: pointerLight.x,
+      y: pointerLight.y,
+      on: pointerOn,
+      radius: shortSide * 0.42,
+    });
     renderer!.draw([
       { data: far, count: farCount, rgb: [190, 206, 236] },
       { data: near, count: nearCount, rgb: [245, 245, 242] },
@@ -454,7 +449,7 @@ export function startSpaceDust(
           motes[i] = mote(MOTE_FAR);
           continue;
         }
-        const distance = Math.hypot(sx - pointerX, sy - pointerY);
+        const distance = Math.hypot(sx - pointerLight.x, sy - pointerLight.y);
         const target = pointerOn * Math.exp(-(distance * distance) / (lightRadius * lightRadius));
         m.lit += (target - m.lit) * (target > m.lit ? 0.1 : 0.02);
         // Fades in out of the distance and out again just before it would pass the viewer.
@@ -468,6 +463,7 @@ export function startSpaceDust(
         motesData[o + 4] = 1;
         motesData[o + 5] = 0;
       }
+      front.clear();
       front.draw([{ data: motesData, count, rgb: [245, 240, 230], soft: true }]);
     }
 
@@ -487,6 +483,10 @@ export function startSpaceDust(
   return {
     setPaused(value) {
       paused = value;
+    },
+    setWall(panels) {
+      wallPanels = panels;
+      wall?.setPanels(panels, width, height);
     },
   };
 }

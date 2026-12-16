@@ -38,4 +38,11 @@ export default defineConfig({
   security,
   fonts,
   env,
+  vite: {
+    define: {
+      // Fixed for one build: the wall behind each page is shuffled anew on every build, and stays
+      // the same between requests to a server-rendered page.
+      __WALL_SEED__: JSON.stringify(String(Date.now())),
+    },
+  },
 });
