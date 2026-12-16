@@ -2,19 +2,22 @@
   "$description": "The light theme, \"day\": only the tokens that differ from tokens.json. Parchment for the canvas, ink for lines and text, and a deeper gold that still reads on paper.",
   "Color": {
     "Intent": {
-      "Critical": { "$type": "color", "$value": "#B3261E" }
+      "Critical": { "$type": "color", "$value": "#9A3835" },
+      "Success": { "$type": "color", "$value": "#00703E" },
+      "Caution": { "$type": "color", "$value": "#8F4800" }
     },
     "Brand": {
-      "Primary": { "$type": "color", "$value": "#B8860B" }
+      "Primary": { "$type": "color", "$value": "#B8860B" },
+      "Accent": { "$type": "color", "$value": "#0061A0" }
     },
     "Text": {
       "Base": { "$type": "color", "$value": "#1B1D22" },
       "Body": { "$type": "color", "$value": "#1B1D22" },
-      "Link": { "$type": "color", "$value": "#8A6200" },
+      "Link": { "$type": "color", "$value": "#795700" },
       "OnPrimary": { "$type": "color", "$value": "#1B1D22" }
     },
     "Accent": {
-      "Haze": { "$type": "color", "$value": "#D9A441" }
+      "Haze": { "$type": "color", "$value": "#4296DC" }
     },
     "Surface": {
       "Canvas": { "$type": "color", "$value": "#F3EEE3" },

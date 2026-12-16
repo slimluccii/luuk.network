@@ -1,6 +1,11 @@
+::selection {
+  background: color-mix(in oklch, var(--color-brand-accent) 35%, transparent);
+  color: var(--color-text-base);
+}
+
 :focus-visible {
   z-index: 1;
-  outline: 2px dashed var(--color-brand-primary);
+  outline: 2px dashed var(--color-brand-accent);
   outline-offset: 4px;
 }
 

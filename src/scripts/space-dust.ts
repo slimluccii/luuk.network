@@ -52,7 +52,7 @@ const MOTE_ALPHA = 0.09;
 // The scene's colors per theme. In the dark the dust is light: cool far away, white up close.
 // In the light theme it is what dust is in a sunlit room: dark, warm motes on the paper.
 const PALETTES = {
-  dark: { far: [190, 206, 236], near: [245, 245, 242], motes: [245, 240, 230] },
+  dark: { far: [183, 220, 255], near: [245, 245, 242], motes: [245, 240, 230] },
   light: { far: [150, 138, 118], near: [84, 70, 50], motes: [120, 96, 56] },
 } as const;
 
