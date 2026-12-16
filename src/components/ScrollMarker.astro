@@ -21,8 +21,8 @@ const { class: className, ...props } = Astro.props;
     <ol class="scroll-marker__sections" role="list"></ol>
     <span class="scroll-marker__position" aria-hidden="true"></span>
     {/* Finials at both ends, like the caps of a curtain rod. */}
-    <a class="scroll-marker__finial scroll-marker__finial--start" href="#top" aria-label={t("scroll_to_top")}><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></a>
-    <a class="scroll-marker__finial scroll-marker__finial--end" href="#footer" aria-label={t("scroll_to_end")}><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></a>
+    <a class="scroll-marker__finial scroll-marker__finial--start" href="#top"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span>{t("marker_intro")}</span></a>
+    <a class="scroll-marker__finial scroll-marker__finial--end" href="#footer"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span>{t("marker_end")}</span></a>
   </div>
 </nav>
 
@@ -107,10 +107,11 @@ const { class: className, ...props } = Astro.props;
     let current = -1;
     const update = () => {
       const progress = scrollY / maxScroll();
-      // The ends count as reached one long tick early, so the pop lands while you are still moving.
+      // The ends count as reached one long tick early, so the pop lands while you are still moving,
+      // but never out of order: the start before the first section, the end after the last.
       const margin = LONG_TICK / track.clientHeight;
-      touchEnd("start", progress <= margin);
-      touchEnd("end", progress >= 1 - margin);
+      touchEnd("start", progress <= Math.min(margin, items[0].at - margin / 2));
+      touchEnd("end", progress >= Math.max(1 - margin, items[items.length - 1].at + margin / 2));
       let reached = -1;
       items.forEach((entry, index) => {
         const passed = progress >= entry.at - 0.002;
@@ -248,25 +249,25 @@ const { class: className, ...props } = Astro.props;
     }
   }
 
-  /* Sun finial: a ring with a core and twelve rays, the cardinal ones longer, kept clear of the ruler's ends. */
+  /* Finial: a sun with a label, like the caps of a curtain rod; the sun is centred on the line. */
   .scroll-marker__finial {
-    isolation: isolate;
-    display: block;
+    display: flex;
     position: absolute;
-    translate: -50% -50%;
+    align-items: center;
+    gap: var(--spacing-size-s);
+    translate: -11px -50%;
     inset-inline-start: calc(var(--marker-line) + 0.5px);
     /* No colour transition: the gold arrives together with the pop. */
-    color: rgb(245 245 242 / 0.3);
+    color: rgb(245 245 242 / 0.35);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
 
     &:hover,
     &:focus-visible {
       color: var(--color-brand-highlight);
-    }
-
-    svg {
-      display: block;
-      inline-size: 22px;
-      block-size: 22px;
     }
   }
 
@@ -283,43 +284,56 @@ const { class: className, ...props } = Astro.props;
     color: rgb(255 214 140 / 0.9);
   }
 
-  /* A glow behind the finial: thin rays alone barely carry a drop shadow, so the light is its own layer. */
-  .scroll-marker__finial::before {
-    position: absolute;
-    z-index: -1;
-    inset: -10px;
-    opacity: 0;
-    transition: opacity var(--motion-feedback) ease;
-    border-radius: 50%;
-    background: radial-gradient(rgb(255 214 140 / 0.55), rgb(255 214 140 / 0.15) 40%, transparent 70%);
-    content: "";
+  /* Sun: a ring with a core and twelve rays, the cardinal ones longer, kept clear of the ruler's ends. */
+  .scroll-marker__sun {
+    isolation: isolate;
+    position: relative;
+    flex: none;
+
+    svg {
+      display: block;
+      inline-size: 22px;
+      block-size: 22px;
+    }
+
+    /* A glow behind the sun: thin rays alone barely carry a drop shadow, so the light is its own layer. */
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: -10px;
+      opacity: 0;
+      transition: opacity var(--motion-feedback) ease;
+      border-radius: 50%;
+      background: radial-gradient(rgb(255 214 140 / 0.55), rgb(255 214 140 / 0.15) 40%, transparent 70%);
+      content: "";
+    }
+
+    /* The same ripple as a section node. */
+    &::after {
+      position: absolute;
+      inset: 2px;
+      opacity: 0;
+      border: 1px solid var(--color-brand-highlight);
+      border-radius: 50%;
+      pointer-events: none;
+      content: "";
+    }
   }
 
   /* While you are at an end, a soft glow stays. */
-  .scroll-marker__finial[data-touching]::before {
+  [data-touching] .scroll-marker__sun::before {
     opacity: 0.6;
   }
 
-  .scroll-marker__finial[data-pop] svg {
+  [data-pop] .scroll-marker__sun svg {
     animation: scroll-marker-finial-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
-  /* The same ripple as a section node. */
-  .scroll-marker__finial::after {
-    position: absolute;
-    inset: 2px;
-    opacity: 0;
-    border: 1px solid var(--color-brand-highlight);
-    border-radius: 50%;
-    pointer-events: none;
-    content: "";
-  }
-
-  .scroll-marker__finial[data-pop]::after {
+  [data-pop] .scroll-marker__sun::after {
     animation: scroll-marker-ripple 0.6s ease-out forwards;
   }
 
-  .scroll-marker__finial[data-pop]::before {
+  [data-pop] .scroll-marker__sun::before {
     /* Same timing and curve as a section node's pop, so both feel like one gesture. */
     animation: scroll-marker-finial-glow 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
@@ -477,9 +491,9 @@ const { class: className, ...props } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .scroll-marker__finial[data-pop] svg,
-    .scroll-marker__finial[data-pop]::before,
-    .scroll-marker__finial[data-pop]::after,
+    [data-pop] .scroll-marker__sun svg,
+    [data-pop] .scroll-marker__sun::before,
+    [data-pop] .scroll-marker__sun::after,
     [data-pop] .scroll-marker__node,
     [data-pop] .scroll-marker__node::before,
     [data-pop] .scroll-marker__node::after {
