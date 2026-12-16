@@ -89,7 +89,13 @@ const { items } = Astro.props;
 </footer>
 
 <script>
-  import { edgeFromServerHeader, edgeLocation, formatBytes, measurePage } from "~/scripts/page-metrics";
+  import {
+    edgeFromServerHeader,
+    edgeLocation,
+    formatBytes,
+    measurePage,
+    withSizes,
+  } from "~/scripts/page-metrics";
 
   const bar = document.querySelector<HTMLElement>("[data-page-metrics]");
   const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
@@ -130,18 +136,26 @@ const { items } = Astro.props;
     bar.setAttribute("aria-busy", "true");
     bar.hidden = false;
 
-    const show = () => {
-      const metrics = measurePage(
-        navigation,
+    // The length a server gave for a file, from the browser's cache when it is there.
+    const contentLength = (url: string) =>
+      fetch(url, { method: "HEAD", cache: "force-cache" })
+        .then((response) => Number(response.headers.get("content-length")) || 0)
+        .catch(() => 0);
+
+    const show = async () => {
+      const resources = await withSizes(
         performance.getEntriesByType("resource") as PerformanceResourceTiming[],
+        contentLength,
       );
+      const metrics = measurePage(navigation, resources);
       const locale = document.documentElement.lang;
       const milliseconds = new Intl.NumberFormat(locale, {
         style: "unit",
         unit: "millisecond",
         maximumFractionDigits: 0,
       });
-      fill("html", formatBytes(metrics.html, locale));
+      // The same gap for the page itself.
+      fill("html", formatBytes(metrics.html || (await contentLength(location.pathname)), locale));
       fill("css", formatBytes(metrics.css, locale));
       fill("js", formatBytes(metrics.js, locale));
       fill("response", milliseconds.format(metrics.response));

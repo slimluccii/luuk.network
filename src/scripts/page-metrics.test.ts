@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { edgeFromServerHeader, edgeLocation, formatBytes, measurePage } from "./page-metrics";
+import {
+  edgeFromServerHeader,
+  edgeLocation,
+  formatBytes,
+  measurePage,
+  withSizes,
+} from "./page-metrics";
 
 const navigation = { encodedBodySize: 20_000, fetchStart: 2, requestStart: 10, responseStart: 158 };
 
@@ -66,5 +72,26 @@ describe("edgeFromServerHeader", () => {
   it("says nothing for another server, or none", () => {
     expect(edgeFromServerHeader("nginx")).toBeUndefined();
     expect(edgeFromServerHeader(null)).toBeUndefined();
+  });
+});
+
+describe("withSizes", () => {
+  it("asks for the length of stylesheets and scripts that report none, and of nothing else", async () => {
+    const asked: string[] = [];
+    const resources = await withSizes(
+      [
+        { name: "https://example.test/a.css", initiatorType: "link", encodedBodySize: 0 },
+        { name: "https://example.test/b.js", initiatorType: "script", encodedBodySize: 0 },
+        { name: "https://example.test/c.js", initiatorType: "script", encodedBodySize: 900 },
+        { name: "https://example.test/font.woff2", initiatorType: "css", encodedBodySize: 0 },
+      ],
+      async (url) => {
+        asked.push(url);
+        return 5000;
+      },
+    );
+
+    expect(asked).toEqual(["https://example.test/a.css", "https://example.test/b.js"]);
+    expect(measurePage(navigation, resources)).toMatchObject({ css: 5000, js: 5900 });
   });
 });

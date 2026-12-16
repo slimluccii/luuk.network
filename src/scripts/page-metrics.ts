@@ -45,6 +45,27 @@ export function edgeFromServerHeader(server: string | null) {
   return server?.match(/^BunnyCDN-([A-Za-z0-9]+)-/)?.[1]?.toUpperCase();
 }
 
+/**
+ * Safari reports no size for a stylesheet or script it took from its cache, which would read as
+ * 0 kB. For each of those, `contentLength` asks what the server said its length is.
+ */
+export async function withSizes<Entry extends ResourceEntry>(
+  resources: Entry[],
+  contentLength: (url: string) => Promise<number>,
+): Promise<ResourceEntry[]> {
+  return Promise.all(
+    resources.map(async (entry) =>
+      entry.encodedBodySize > 0 || !(isStyle(entry) || isScript(entry))
+        ? entry
+        : {
+            name: entry.name,
+            initiatorType: entry.initiatorType,
+            encodedBodySize: await contentLength(entry.name),
+          },
+    ),
+  );
+}
+
 export function measurePage(navigation: NavigationEntry, resources: ResourceEntry[]): PageMetrics {
   // A page from the HTTP cache was never requested; the wait then counts from the fetch.
   const asked = navigation.requestStart || navigation.fetchStart;
