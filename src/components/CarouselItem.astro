@@ -92,17 +92,23 @@ const { href, title, description, cover } = Astro.props;
     /* Dark enough to carry the icon on a white cover as well. */
     --glass-fill: color-mix(in oklch, var(--color-surface-canvas) 65%, transparent);
 
+    --size: 1.75rem;
+
     display: grid;
     position: absolute;
     z-index: 1;
-    inset-block-start: var(--spacing-size-s);
-    inset-inline-end: var(--spacing-size-s);
+    /* Concentric with the card's corner: the inset plus the disc's radius equals the card's radius,
+       less the card's 1px border, which the inset is measured inside of. */
+    inset-block-start: calc(var(--spacing-size-m) - var(--size) / 2 - 1px);
+    inset-inline-end: calc(var(--spacing-size-m) - var(--size) / 2 - 1px);
     place-items: center;
     transition: color var(--motion-feedback) ease;
     border-radius: 50%;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
+    inline-size: var(--size);
+    block-size: var(--size);
     color: color-mix(in srgb, currentColor 60%, transparent);
+    /* The icon is half the disc. */
+    font-size: calc(var(--size) / 2);
     line-height: 1;
   }
 
