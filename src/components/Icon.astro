@@ -38,7 +38,7 @@ const { name, title, class: className, ...props } = Astro.props;
 
   @media (prefers-reduced-motion: no-preference) {
     :global(:is(a, button, summary):is(:hover, :focus-visible)) > .icon {
-      animation: icon-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+      animation: icon-pop var(--motion-pop) var(--motion-easing-pop);
     }
   }
 

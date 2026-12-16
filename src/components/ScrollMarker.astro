@@ -327,7 +327,7 @@ const { class: className, ...props } = Astro.props;
 
   /* The ruler: a hairline with fine ticks, longer every fifth and tenth, like the dial's graduation. */
   .scroll-marker__ruler {
-    --ruler: rgb(245 245 242 / 0.18);
+    --ruler: color-mix(in srgb, var(--color-text-base) 18%, transparent);
 
     position: absolute;
     inset-block: 0;
@@ -391,7 +391,7 @@ const { class: className, ...props } = Astro.props;
     box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
 
     &[data-pop] {
-      animation: scroll-marker-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+      animation: scroll-marker-pop var(--motion-pop) var(--motion-easing-pop);
     }
   }
 
@@ -412,11 +412,11 @@ const { class: className, ...props } = Astro.props;
     inset-block-start: 50%;
     inset-inline-end: calc(100% + var(--spacing-size-s));
     transition: opacity 0.2s ease;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: var(--spacing-size-xs) var(--spacing-size-s);
     color: var(--color-brand-primary);
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
+    font-size: var(--typography-scale-label);
+    letter-spacing: var(--typography-tracking-label);
     text-transform: uppercase;
     white-space: nowrap;
 
@@ -453,9 +453,9 @@ const { class: className, ...props } = Astro.props;
     translate: -11px -50%;
     inset-inline-start: calc(var(--marker-line) + 0.5px);
     /* No colour transition: the gold arrives together with the pop. */
-    color: rgb(245 245 242 / 0.35);
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
+    color: color-mix(in srgb, var(--color-text-base) 35%, transparent);
+    font-size: var(--typography-scale-label);
+    letter-spacing: var(--typography-tracking-label);
     text-decoration: none;
     text-transform: uppercase;
     white-space: nowrap;
@@ -521,7 +521,7 @@ const { class: className, ...props } = Astro.props;
   }
 
   [data-pop] .scroll-marker__sun svg {
-    animation: scroll-marker-finial-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+    animation: scroll-marker-finial-pop var(--motion-pop) var(--motion-easing-pop);
   }
 
   [data-pop] .scroll-marker__sun::after {
@@ -530,7 +530,7 @@ const { class: className, ...props } = Astro.props;
 
   [data-pop] .scroll-marker__sun::before {
     /* Same timing and curve as a section node's pop, so both feel like one gesture. */
-    animation: scroll-marker-finial-glow 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+    animation: scroll-marker-finial-glow var(--motion-pop) var(--motion-easing-pop);
   }
 
   @keyframes scroll-marker-finial-glow {
@@ -573,9 +573,9 @@ const { class: className, ...props } = Astro.props;
     justify-content: flex-end;
     align-items: center;
     gap: var(--spacing-size-s);
-    color: rgb(245 245 242 / 0.35);
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
+    color: color-mix(in srgb, var(--color-text-base) 35%, transparent);
+    font-size: var(--typography-scale-label);
+    letter-spacing: var(--typography-tracking-label);
     line-height: 1.35;
     text-decoration: none;
     text-transform: uppercase;
@@ -613,9 +613,9 @@ const { class: className, ...props } = Astro.props;
     position: relative;
     flex: none;
     translate: calc(-50% + 0.5px) 0;
-    border: 1px solid rgb(245 245 242 / 0.25);
+    border: 1px solid color-mix(in srgb, var(--color-text-base) 25%, transparent);
     border-radius: 50%;
-    background: radial-gradient(rgb(245 245 242 / 0.3) 0 1px, var(--color-surface-canvas) 1.5px);
+    background: radial-gradient(color-mix(in srgb, var(--color-text-base) 30%, transparent) 0 1px, var(--color-surface-canvas) 1.5px);
     inline-size: 7px;
     block-size: 7px;
 
@@ -656,7 +656,7 @@ const { class: className, ...props } = Astro.props;
 
   /* The pop: the node overshoots and settles, a ring ripples out, the crown turns into place. */
   [data-pop] .scroll-marker__node {
-    animation: scroll-marker-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+    animation: scroll-marker-pop var(--motion-pop) var(--motion-easing-pop);
 
     &::before {
       animation: scroll-marker-crown 0.38s cubic-bezier(0.3, 1.4, 0.5, 1);
