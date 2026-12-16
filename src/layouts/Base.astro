@@ -6,10 +6,8 @@ import { Seo } from "@datocms/astro";
 import Button from "~/components/Button.astro";
 import Footer from "~/components/Footer.astro";
 import IconSprite from "~/components/IconSprite.astro";
-import LocaleSelector from "~/components/LocaleSelector.astro";
 import Logo from "~/components/Logo.astro";
-import MotionToggle from "~/components/MotionToggle.astro";
-import ThemeSelector from "~/components/ThemeSelector.astro";
+import PreferencesMenu from "~/components/PreferencesMenu.astro";
 import SpaceBackground from "~/components/SpaceBackground.astro";
 import ScrollMarker from "~/components/ScrollMarker.astro";
 import Menu from "~/components/Menu.astro";
@@ -114,7 +112,7 @@ const menuItems = await getMenuItems(toLocale(locale));
       {t("skip_to_navigation")}
     </Button>
     <div class="page">
-      <Menu items={menuItems} currentPageTitle={title} />
+      <Menu items={menuItems} currentPageTitle={title} locale={locale} translations={translations} />
       <div class="content">
         {/* Sticky, so jumping here keeps the vertical scroll position. */}
         <span id="page" class="page-anchor"></span>
@@ -124,11 +122,7 @@ const menuItems = await getMenuItems(toLocale(locale));
             <a class="header__home" href={`/${locale}/`} aria-label={t("homepage")}>
               <Logo />
             </a>
-            <div class="header__controls">
-              {translations.length > 0 && <LocaleSelector current={locale} translations={translations} />}
-              <ThemeSelector />
-              <MotionToggle />
-            </div>
+            <PreferencesMenu class="header__preferences" current={locale} translations={translations} />
           </header>
 
           {
@@ -372,9 +366,11 @@ const menuItems = await getMenuItems(toLocale(locale));
     }
   }
 
-  .header__controls {
-    display: flex;
-    align-items: start;
-    gap: var(--spacing-size-s);
+  /* In the narrow layout the preferences are in the menu instead. A media query, like the menu's
+     own rules above: the header's nearest container is the content column, not the page. */
+  @media (width <= 800px) {
+    .header :global(.header__preferences) {
+      display: none;
+    }
   }
 </style>
