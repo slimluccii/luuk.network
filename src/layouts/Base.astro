@@ -186,7 +186,8 @@ const menuItems = await getMenuItems(toLocale(locale));
     display: grid;
     direction: ltr;
     min-block-size: 100dvh;
-    overflow-x: clip;
+    /* Clipped both ways: the hero dial lags behind as you scroll and must not lengthen the page. */
+    overflow: clip;
 
     @container (width <= 800px) {
       grid-template-columns: 100cqi;

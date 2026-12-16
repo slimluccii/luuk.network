@@ -30,7 +30,6 @@ const { block } = Astro.props;
     display: grid;
     position: relative;
     isolation: isolate;
-    view-timeline: --hero block;
     /* Most of the first screen, so the next section starts below the fold, as in the design. */
     min-block-size: calc(100svh - var(--spacing-size-xl));
     align-content: center;
@@ -59,12 +58,14 @@ const { block } = Astro.props;
       --dial-focus-at: 20% 85%;
     }
 
-    /* Depth: as the hero scrolls away the dial lags behind, at about half the speed of the text,
-       while the dust behind stays put. Where scroll timelines are missing it simply scrolls along. */
+    /* Depth: the dial lags behind the text at half its speed, while the dust behind stays put. Tied to
+       the page scroll for the first four screens, by which time the dial is long out of view, so its
+       speed never changes while you can see it. Where scroll timelines are missing it scrolls along. */
     @media (prefers-reduced-motion: no-preference) {
-      @supports (animation-timeline: view()) {
+      @supports (animation-timeline: scroll()) {
         animation: hero-dial-depth linear both;
-        animation-timeline: --hero;
+        animation-timeline: scroll(root);
+        animation-range: 0px 400svh;
       }
     }
 
@@ -75,15 +76,10 @@ const { block } = Astro.props;
     }
   }
 
-  /* The view timeline runs from the hero entering at the bottom to leaving at the top; at the start of
-     the page it is about halfway, where the dial sits where the layout puts it. */
+  /* Half of the 400svh scrolled. */
   @keyframes hero-dial-depth {
-    from {
-      transform: translateY(-45svh);
-    }
-
     to {
-      transform: translateY(45svh);
+      transform: translateY(200svh);
     }
   }
 
@@ -102,29 +98,27 @@ const { block } = Astro.props;
     content: "";
     transform-origin: 62% 72%;
 
-    /* Further back than the dial, so it lags further behind the text (about two thirds, the dial about
-       half). As the hero scrolls away it also stretches out sideways and flattens, as if seen through a
-       lens. It is at rest where the page starts, halfway through the timeline. */
+    /* Further back than the dial, so it lags further behind the text: 60% of its speed, the dial 50%.
+       Over the first screen it also stretches out sideways and flattens, as if seen through a lens. */
     @media (prefers-reduced-motion: no-preference) {
-      @supports (animation-timeline: view()) {
+      @supports (animation-timeline: scroll()) {
         animation: hero-haze-morph linear both;
-        animation-timeline: --hero;
+        animation-timeline: scroll(root);
+        animation-range: 0px 400svh;
       }
     }
   }
 
+  /* 25% of the range is the first screen scrolled; the lag stays 60% of the distance throughout. */
   @keyframes hero-haze-morph {
-    0% {
-      transform: translateY(-60svh) scale(1, 1);
-    }
-
-    50% {
-      transform: translateY(0) scale(1, 1);
+    25% {
+      opacity: 0.5;
+      transform: translateY(60svh) scale(1.8, 0.5);
     }
 
     100% {
       opacity: 0.5;
-      transform: translateY(60svh) scale(1.8, 0.5);
+      transform: translateY(240svh) scale(1.8, 0.5);
     }
   }
 
