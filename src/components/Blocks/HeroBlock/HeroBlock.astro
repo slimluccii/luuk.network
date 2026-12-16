@@ -113,8 +113,9 @@ const { block } = Astro.props;
   .hero-block__heading {
     grid-column: 1 / -1;
     margin: 0;
-    /* Capped by the column width, so the two lines from the design hold from 800px down. */
-    font-size: min(var(--typography-scale-hero), 9.25cqi);
+    /* Capped by the column width, so the two lines from the design hold from 800px down. The longest
+       line, "Snelle, toegankelijke websites" in Dutch, is about 10.6em wide. */
+    font-size: min(var(--typography-scale-hero), calc((100cqi - 2 * var(--spacing-size-l)) / 11));
     line-height: 0.9;
     letter-spacing: -0.054em;
   }
