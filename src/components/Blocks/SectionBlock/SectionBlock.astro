@@ -2,7 +2,10 @@
 import type { SectionBlockFragment } from "~/generated/datocms";
 import type { IconName } from "~/generated/icon-sprite";
 import { getEntry } from "astro:content";
-import { StructuredText, type CdaStructuredTextValue } from "@datocms/astro";
+import {
+  StructuredText,
+  type CdaStructuredTextValue,
+} from "@datocms/astro/StructuredText/WithoutSyntaxHighlighting";
 import Section from "~/components/Section.astro";
 import SectionHeader from "~/components/SectionHeader.astro";
 import SectionTitle from "~/components/SectionTitle.astro";

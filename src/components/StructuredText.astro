@@ -1,8 +1,7 @@
 ---
 import type { ComponentProps } from "astro/types";
-import { StructuredText as DatocmsStructuredText } from "@datocms/astro";
+import { StructuredText as DatocmsStructuredText } from "@datocms/astro/StructuredText/WithoutSyntaxHighlighting";
 import Prose from "~/components/Prose.astro";
-import CodeBlock from "~/components/CodeBlock.astro";
 
 type Props = ComponentProps<typeof DatocmsStructuredText>;
 
@@ -21,10 +20,7 @@ const isEmpty =
 {
   !isEmpty && (
     <div class="structured-text">
-      <DatocmsStructuredText
-        {...Astro.props}
-        nodeOverrides={{ code: CodeBlock, ...Astro.props.nodeOverrides }}
-      />
+      <DatocmsStructuredText {...Astro.props} />
     </div>
   )
 }
