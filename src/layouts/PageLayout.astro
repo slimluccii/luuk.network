@@ -17,6 +17,7 @@ const blocks = (entry.data as { content?: Array<Record<string, any>> }).content 
   title={entry.data.title ?? undefined}
   seoMetaTags={entry.data._seoMetaTags}
   translations={entry.data.translations}
+  hero={blocks[0]?.__typename === "HeroBlockRecord"}
 >
   <Blocks blocks={blocks} />
 </Base>

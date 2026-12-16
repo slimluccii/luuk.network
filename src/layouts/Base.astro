@@ -32,6 +32,8 @@ type Props = {
   title?: string;
   seoMetaTags?: ComponentProps<typeof Seo>["data"];
   translations?: Array<{ locale: string; path: string }>;
+  /** The page opens with the hero, whose heading is partly in the italic heading font. */
+  hero?: boolean;
 };
 
 const {
@@ -39,6 +41,7 @@ const {
   title,
   seoMetaTags = [],
   translations = [],
+  hero = false,
 } = Astro.props;
 const xDefault = translations.find((t) => t.locale === i18n?.defaultLocale);
 const { origin, pathname } = Astro.url;
@@ -69,7 +72,11 @@ const menuItems = await getMenuItems(toLocale(locale));
     {translations.length > 0 && <script src="./scripts/remember-locale.ts"></script>}
 
     <Font cssVariable="--font-switzer" preload={[{ style: "normal" }]} />
-    <Font cssVariable="--font-boska" preload={[{ style: "normal" }]} />
+    {/* The italic is only above the fold in the hero, so only then is it worth fetching early. */}
+    <Font
+      cssVariable="--font-boska"
+      preload={hero ? [{ style: "normal" }, { style: "italic" }] : [{ style: "normal" }]}
+    />
     <link rel="canonical" href={canonical} />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     {

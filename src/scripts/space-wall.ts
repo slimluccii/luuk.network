@@ -162,7 +162,10 @@ export function createWall(gl: WebGLRenderingContext) {
   const uniform = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
 
   let panels: WallPanel[] = [];
-  let baked: Baked[] = [];
+  // Baked on demand: a carving costs a canvas drawing and a GPU pass, and most are never lit
+  // (no pointer on touch screens until a finger comes down, and sections you never scroll to).
+  const baked = new Map<number, Baked>();
+  let size = { width: 0, height: 0 };
   // Before the first section (the hero) there is no carving: a blank that lights to nothing.
   const blank = texture(gl);
   gl.texImage2D(
@@ -185,10 +188,15 @@ export function createWall(gl: WebGLRenderingContext) {
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   };
 
-  function bakePanel(panel: WallPanel, width: number, height: number, index: number): Baked {
-    const key = `${panel.style}:${width}x${height}:${index}`;
-    const existing = baked.find((b) => b.key === key);
-    if (existing) return existing;
+  const keyOf = (panel: WallPanel, index: number) =>
+    `${panel.style}:${size.width}x${size.height}:${index}`;
+
+  function bakePanel(index: number): WebGLTexture {
+    const panel = panels[index];
+    const { width, height } = size;
+    const key = keyOf(panel, index);
+    const existing = baked.get(index);
+    if (existing) return existing.texture;
     // One texel per CSS pixel is enough: the light is soft, and it keeps tall pages within memory.
     const scale = Math.min(1, maxSize / Math.max(width, height));
     const w = Math.max(1, Math.round(width * scale));
@@ -247,16 +255,20 @@ export function createWall(gl: WebGLRenderingContext) {
     gl.deleteTexture(softTexture);
     gl.enable(gl.BLEND);
     gl.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-    return { key, texture: target };
+    baked.set(index, { key, texture: target });
+    return target;
   }
 
   return {
-    /** Sets the sections' carvings and bakes any that changed, each at the size of the viewport. */
+    /** Sets the sections' carvings, each the size of the viewport. Carvings that changed are dropped. */
     setPanels(next: WallPanel[], width: number, height: number) {
       panels = next;
-      const kept = next.map((panel, index) => bakePanel(panel, width, height, index));
-      for (const old of baked) if (!kept.includes(old)) gl.deleteTexture(old.texture);
-      baked = kept;
+      size = { width, height };
+      for (const [index, entry] of baked) {
+        if (index < next.length && entry.key === keyOf(next[index], index)) continue;
+        gl.deleteTexture(entry.texture);
+        baked.delete(index);
+      }
     },
 
     /** Lights the carving of the section in view. Expects the canvas viewport and blending to be set. */
@@ -273,8 +285,8 @@ export function createWall(gl: WebGLRenderingContext) {
           : next - 1;
       const span = height * CROSSING;
       const mix = Math.min(1, Math.max(0, (middle - (panels[near].top - span / 2)) / span));
-      const from = near > 0 ? baked[near - 1].texture : blank;
-      const to = baked[near].texture;
+      const from = near > 0 ? bakePanel(near - 1) : blank;
+      const to = bakePanel(near);
 
       useQuad(light);
       gl.uniform2f(uniform(light, "uResolution"), width, height);

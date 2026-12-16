@@ -90,35 +90,42 @@ const outerDots = range(4).map((row) =>
 );
 ---
 
-{/* Three copies of the same drawing, sharp, slightly blurred and more blurred, each masked to its own depth. */}
+{/* One drawing, shown three times: sharp, slightly blurred and more blurred, each masked to its own depth. */}
 <div class:list={["hero-dial", className]} aria-hidden="true" {...props}>
+  <div class="hero-dial__layer hero-dial__layer--sharp">
+    <svg class="hero-dial__svg" viewBox="-160 -160 320 320">
+      {/* Line widths stay in screen pixels whatever size the dial is drawn at. Set per shape as an
+          attribute, because the reused copies do not pick it up from a stylesheet. */}
+      <g id="hero-dial-drawing" fill="none" stroke="currentColor">
+        {spokes.map((d, k) => (
+          <path vector-effect="non-scaling-stroke" d={d} stroke-width="0.5" opacity={round(0.26 * (1 - k / 5))} />
+        ))}
+        <path vector-effect="non-scaling-stroke" d={minorTicks} stroke-width="0.7" opacity="0.45" />
+        <path vector-effect="non-scaling-stroke" d={majorTicks} stroke-width="0.7" opacity="0.7" />
+        <circle vector-effect="non-scaling-stroke" r={R1} stroke-width="0.8" opacity="0.7" />
+        <circle vector-effect="non-scaling-stroke" r={R1 * 0.94} stroke-width="0.6" opacity="0.32" stroke-dasharray="1.64 1.64" />
+        <circle vector-effect="non-scaling-stroke" r={R2} stroke-width="0.8" opacity="0.65" />
+        <circle vector-effect="non-scaling-stroke" r={R2 * 0.9} stroke-width="0.6" opacity="0.52" />
+        <circle vector-effect="non-scaling-stroke" r={R3} stroke-width="0.7" opacity="0.58" />
+        <circle vector-effect="non-scaling-stroke" r={R4} stroke-width="1" opacity="0.78" />
+        <path vector-effect="non-scaling-stroke" d={star} stroke-width="0.6" opacity="0.29" />
+        <path vector-effect="non-scaling-stroke" d={woven} stroke-width="0.55" opacity="0.42" />
+        <path vector-effect="non-scaling-stroke" d={innerSpokes} stroke-width="0.6" opacity="0.36" />
+        <path vector-effect="non-scaling-stroke" d={starPoints} stroke-width="3.2" stroke-linecap="round" opacity="1" />
+        {innerDots.map((d, row) => (
+          <path vector-effect="non-scaling-stroke" d={d} stroke-width="1.6" stroke-linecap="round" opacity={round(0.7 - row * 0.14)} />
+        ))}
+        {outerDots.map((d, row) => (
+          <path vector-effect="non-scaling-stroke" d={d} stroke-width="1.4" stroke-linecap="round" opacity={round(0.56 - row * 0.1)} />
+        ))}
+      </g>
+    </svg>
+  </div>
   {
-    ["sharp", "mid", "far"].map((layer) => (
+    ["mid", "far"].map((layer) => (
       <div class={`hero-dial__layer hero-dial__layer--${layer}`}>
         <svg class="hero-dial__svg" viewBox="-160 -160 320 320">
-          <g fill="none" stroke="currentColor">
-            {spokes.map((d, k) => (
-              <path d={d} stroke-width="0.5" opacity={round(0.26 * (1 - k / 5))} />
-            ))}
-            <path d={minorTicks} stroke-width="0.7" opacity="0.45" />
-            <path d={majorTicks} stroke-width="0.7" opacity="0.7" />
-            <circle r={R1} stroke-width="0.8" opacity="0.7" />
-            <circle r={R1 * 0.94} stroke-width="0.6" opacity="0.32" stroke-dasharray="1.64 1.64" />
-            <circle r={R2} stroke-width="0.8" opacity="0.65" />
-            <circle r={R2 * 0.9} stroke-width="0.6" opacity="0.52" />
-            <circle r={R3} stroke-width="0.7" opacity="0.58" />
-            <circle r={R4} stroke-width="1" opacity="0.78" />
-            <path d={star} stroke-width="0.6" opacity="0.29" />
-            <path d={woven} stroke-width="0.55" opacity="0.42" />
-            <path d={innerSpokes} stroke-width="0.6" opacity="0.36" />
-            <path d={starPoints} stroke-width="3.2" stroke-linecap="round" opacity="1" />
-            {innerDots.map((d, row) => (
-              <path d={d} stroke-width="1.6" stroke-linecap="round" opacity={round(0.7 - row * 0.14)} />
-            ))}
-            {outerDots.map((d, row) => (
-              <path d={d} stroke-width="1.4" stroke-linecap="round" opacity={round(0.56 - row * 0.1)} />
-            ))}
-          </g>
+          <use href="#hero-dial-drawing" />
         </svg>
       </div>
     ))
@@ -258,9 +265,5 @@ const outerDots = range(4).map((row) =>
     filter: blur(var(--dial-blur, 0));
     will-change: transform;
 
-    /* Line widths stay in screen pixels whatever size the dial is drawn at. */
-    & :global(*) {
-      vector-effect: non-scaling-stroke;
-    }
   }
 </style>
