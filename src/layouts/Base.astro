@@ -3,7 +3,6 @@ import type { ComponentProps } from "astro/types";
 import { i18n } from "astro:config/client";
 import { Font } from "astro:assets";
 import { Seo } from "@datocms/astro";
-import Border from "~/components/Border.astro";
 import Button from "~/components/Button.astro";
 import Footer from "~/components/Footer.astro";
 import IconSprite from "~/components/IconSprite.astro";
@@ -106,15 +105,15 @@ const menuItems = await getMenuItems(toLocale(locale));
       <div class="content">
         {/* Sticky, so jumping here keeps the vertical scroll position. */}
         <span id="page" class="page-anchor"></span>
-        <Border class="content__border">
-          <Border class="header">
+        <div class="content__layout">
+          <div class="header">
             <header>
               <a href="/">
                 <Logo />
                 <span class="sr-only">Luuk Brauckmann</span>
               </a>
             </header>
-          </Border>
+          </div>
 
           {
             Astro.slots.has("back") && (
@@ -129,7 +128,7 @@ const menuItems = await getMenuItems(toLocale(locale));
           </main>
 
           <Footer items={menuItems} />
-        </Border>
+        </div>
       </div>
     </div>
 
@@ -264,15 +263,6 @@ const menuItems = await getMenuItems(toLocale(locale));
       grid-row: header-start / stack-end;
       padding-block-start: 0;
     }
-
-    /* Bordered blocks carry their own spacing; normal flow lets their -1px margins collapse. */
-    &:has(> :global(.blocks)) {
-      padding-block: 0;
-    }
-
-    &:has(> :global(.blocks > :first-child > .hero)) {
-      grid-row: header-start / stack-end;
-    }
   }
 
   main > :global(article) {
@@ -283,13 +273,9 @@ const menuItems = await getMenuItems(toLocale(locale));
 
   .content {
     container-type: inline-size;
-
-    @container (width > 800px) {
-      padding: var(--spacing-size-xs);
-    }
   }
 
-  .content__border {
+  .content__layout {
     display: grid;
     position: relative;
     grid-template-rows: auto 1fr auto;
@@ -326,8 +312,7 @@ const menuItems = await getMenuItems(toLocale(locale));
     grid-area: header;
     align-self: start;
     z-index: 999;
-    inset-block-start: -1px;
-    border-block-end-color: transparent;
+    inset-block-start: 0;
 
     &::after {
       position: absolute;

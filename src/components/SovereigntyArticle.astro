@@ -1,6 +1,5 @@
 ---
 import Base from "~/layouts/Base.astro";
-import Border from "~/components/Border.astro";
 import EuropeMap from "~/components/EuropeMap.astro";
 import PageHeader from "~/components/PageHeader.astro";
 import PageHeaderEyebrow from "~/components/PageHeaderEyebrow.astro";
@@ -75,7 +74,6 @@ const translations = [
 
     <EuropeMap class="sovereignty-article__map" labels role="img" aria-label={copy.mapLabel} />
 
-    <Border>
       <Section>
         <SectionHeader>
           <SectionTitle>{copy.servicesTitle}</SectionTitle>
@@ -101,9 +99,7 @@ const translations = [
           </ul>
         </SectionContent>
       </Section>
-    </Border>
 
-    <Border>
       <Section>
         <SectionHeader>
           <SectionTitle>{copy.exceptionsTitle}</SectionTitle>
@@ -123,9 +119,7 @@ const translations = [
           </ul>
         </SectionContent>
       </Section>
-    </Border>
 
-    <Border>
       <Section>
         <SectionHeader>
           <SectionTitle>{copy.leftOutTitle}</SectionTitle>
@@ -136,7 +130,6 @@ const translations = [
           </ul>
         </SectionContent>
       </Section>
-    </Border>
   </article>
 </Base>
 

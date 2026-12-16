@@ -1,6 +1,4 @@
 ---
-import Border from "~/components/Border.astro";
-
 type Props = {
   blocks: Array<Record<string, any>>;
 };
@@ -15,11 +13,7 @@ const { blocks } = Astro.props;
 
       try {
         const Block = (await import(`./${blockName}/${blockName}.astro`)).default;
-        return (
-          <Border class="blocks__item">
-            <Block block={block} />
-          </Border>
-        );
+        return <Block block={block} />;
       } catch (error) {
         console.error(`Error loading block ${blockName}`, error);
         return null;
@@ -29,15 +23,9 @@ const { blocks } = Astro.props;
 </div>
 
 <style>
-  .blocks__item:has(> :global(.title-block)) {
-    border-block-end-color: transparent;
-
-    &:has(+ .blocks__item) > :global(.title-block) {
-      padding-block-end: 0;
-    }
-
-    & + .blocks__item {
-      border-block-start-color: transparent;
-    }
+  .blocks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-size-xl);
   }
 </style>
