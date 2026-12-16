@@ -90,12 +90,23 @@ const { pathname } = Astro.url;
     margin-inline-start: var(--rail);
   }
 
+  /* The same voice as the scroll marker's labels: small capitals, widely spaced. A little larger,
+     since this is the main navigation, and larger again in the narrow layout's slide-out menu. */
   .nav-list__link {
     display: block;
     position: relative;
     opacity: var(--opacity-muted);
     transition: var(--motion-feedback) ease;
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
     text-decoration: none;
+    text-transform: uppercase;
+
+    @container (width <= 800px) {
+      font-size: 1rem;
+    }
 
     /* The node, on the ruler. */
     &::before {
@@ -146,8 +157,8 @@ const { pathname } = Astro.url;
   .nav-list--mark-active .nav-list__link {
     &[aria-current="page"],
     &[aria-current="true"] {
+      /* Marked by its node and full brightness, not by weight, which would widen the word. */
       opacity: 1;
-      font-weight: 500;
 
       &::before {
         translate: -4.5px -50%;
