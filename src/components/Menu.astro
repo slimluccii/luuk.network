@@ -161,24 +161,24 @@ const { items, currentPageTitle } = Astro.props;
 
   @container (width <= 800px) {
     .menu {
+      --logo-size: 3rem;
+
       gap: var(--spacing-size-l);
       border-inline-end: 1px solid color-mix(in srgb, currentColor 12%, transparent);
       padding: var(--spacing-size-l);
       inline-size: var(--menu-width);
     }
 
-    /* Centred on the nav's ruler, which runs down the list's left edge. */
+    /* The logo keeps the menu's padding on the left; the nav's ruler runs down from its centre. */
     .menu__logo {
-      --logo-size: 3rem;
-
       align-self: start;
-      margin-inline-start: calc(0.5px - var(--logo-size) / 2);
       block-size: var(--logo-size);
     }
 
     /* The list keeps its own height, so its ruler ends with the last item. */
     .menu__items {
       align-items: flex-start;
+      margin-inline-start: calc(var(--logo-size) / 2 - 0.5px);
     }
 
     :global(html:not(.js-enabled)) .menu:not(:target) {
