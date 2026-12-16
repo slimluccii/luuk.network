@@ -20,6 +20,9 @@ const { class: className, ...props } = Astro.props;
     <div class="scroll-marker__ruler scroll-marker__ruler--gold" aria-hidden="true"></div>
     <ol class="scroll-marker__sections" role="list"></ol>
     <span class="scroll-marker__position" aria-hidden="true"></span>
+    {/* Finials at both ends, like the caps of a curtain rod. */}
+    <span class="scroll-marker__finial scroll-marker__finial--start" aria-hidden="true"><svg viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span>
+    <span class="scroll-marker__finial scroll-marker__finial--end" aria-hidden="true"><svg viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span>
   </div>
 </nav>
 
@@ -28,9 +31,10 @@ const { class: className, ...props } = Astro.props;
 
   const marker = document.querySelector<HTMLElement>("[data-scroll-marker]");
   const list = marker?.querySelector<HTMLOListElement>(".scroll-marker__sections");
+  const track = marker?.querySelector<HTMLElement>(".scroll-marker__track");
   const headings = [...document.querySelectorAll<HTMLHeadingElement>("main h2")];
 
-  if (marker && list && headings.length > 1) {
+  if (marker && list && track && headings.length > 1) {
     const slug = (text: string) =>
       text
         .toLowerCase()
@@ -62,18 +66,49 @@ const { class: className, ...props } = Astro.props;
 
     const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 
-    // Where along the ruler each section sits: the scroll progress at which its heading reaches a third of the screen.
+    // The ruler's long ticks are this far apart; it must match the gradient in the styles below.
+    const LONG_TICK = 50;
+
+    // Where along the ruler each section sits: the scroll progress at which its heading reaches
+    // a third of the screen, snapped to the nearest long tick and never sharing one with another section.
     const place = () => {
+      const height = track.clientHeight;
+      const lastTick = Math.floor(height / LONG_TICK) * LONG_TICK;
+      let previous = -LONG_TICK;
       for (const entry of items) {
         const top = entry.heading.getBoundingClientRect().top + scrollY - innerHeight / 3;
-        entry.at = Math.min(1, Math.max(0, top / maxScroll()));
+        const progress = Math.min(1, Math.max(0, top / maxScroll()));
+        const tick = Math.max(previous + LONG_TICK, Math.round((progress * height) / LONG_TICK) * LONG_TICK);
+        previous = Math.min(tick, lastTick);
+        entry.at = previous / height;
         entry.item.style.setProperty("--at", String(entry.at));
       }
+    };
+
+    // Reaching either end of the page pops that end's finial, the same way a section pops.
+    const finials = {
+      start: marker.querySelector<HTMLElement>(".scroll-marker__finial--start"),
+      end: marker.querySelector<HTMLElement>(".scroll-marker__finial--end"),
+    };
+    let settled = false;
+    const touchEnd = (which: "start" | "end", touching: boolean) => {
+      const finial = finials[which];
+      if (!finial || finial.hasAttribute("data-touching") === touching) return;
+      finial.toggleAttribute("data-touching", touching);
+      if (which === "end") marker.toggleAttribute("data-complete", touching);
+      if (touching && settled && !isMotionPaused()) pop(finial);
+    };
+    const pop = (element: HTMLElement) => {
+      element.removeAttribute("data-pop");
+      void element.offsetWidth;
+      element.setAttribute("data-pop", "");
     };
 
     let current = -1;
     const update = () => {
       const progress = scrollY / maxScroll();
+      touchEnd("start", progress <= 0.005);
+      touchEnd("end", progress >= 0.995);
       let reached = -1;
       items.forEach((entry, index) => {
         const passed = progress >= entry.at - 0.002;
@@ -90,11 +125,7 @@ const { class: className, ...props } = Astro.props;
         item.setAttribute("data-current", "");
         link.setAttribute("aria-current", "location");
         // "Poof, you're there": a short pop when you reach a section, unless motion is paused.
-        if (!isMotionPaused()) {
-          item.removeAttribute("data-pop");
-          void item.offsetWidth;
-          item.setAttribute("data-pop", "");
-        }
+        if (!isMotionPaused()) pop(item);
       }
       current = reached;
     };
@@ -120,6 +151,8 @@ const { class: className, ...props } = Astro.props;
     place();
     current = -2;
     update();
+    // Pops start after the first measurement, so loading at the top of a page doesn't pop.
+    settled = true;
     marker.hidden = false;
   }
 </script>
@@ -210,6 +243,55 @@ const { class: className, ...props } = Astro.props;
   @keyframes scroll-marker-move {
     to {
       inset-block-start: 100%;
+    }
+  }
+
+  /* Sun finial: a ring with a core and twelve rays, the cardinal ones longer, kept clear of the ruler's ends. */
+  .scroll-marker__finial {
+    position: absolute;
+    translate: -50% -50%;
+    inset-inline-start: calc(var(--marker-line) + 0.5px);
+    color: rgb(245 245 242 / 0.3);
+    transition: color var(--motion-transition) ease;
+
+    svg {
+      display: block;
+      inline-size: 22px;
+      block-size: 22px;
+    }
+  }
+
+  .scroll-marker__finial--start {
+    inset-block-start: -22px;
+    color: rgb(255 214 140 / 0.9);
+  }
+
+  .scroll-marker__finial--end {
+    inset-block-start: calc(100% + 22px);
+  }
+
+  [data-complete] .scroll-marker__finial--end {
+    color: rgb(255 214 140 / 0.9);
+  }
+
+  /* While you are at an end, a soft gold glow stays behind its finial. */
+  .scroll-marker__finial[data-touching] svg {
+    filter: drop-shadow(0 0 5px rgb(255 214 140 / 0.45));
+  }
+
+  .scroll-marker__finial[data-pop] svg {
+    animation: scroll-marker-finial-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  @keyframes scroll-marker-finial-pop {
+    40% {
+      filter: drop-shadow(0 0 12px rgb(255 214 140 / 0.85));
+      rotate: 15deg;
+      scale: 1.45;
+    }
+
+    70% {
+      scale: 0.92;
     }
   }
 
@@ -348,6 +430,7 @@ const { class: className, ...props } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .scroll-marker__finial[data-pop] svg,
     [data-pop] .scroll-marker__node,
     [data-pop] .scroll-marker__node::before,
     [data-pop] .scroll-marker__node::after {
