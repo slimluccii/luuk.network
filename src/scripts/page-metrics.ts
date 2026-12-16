@@ -48,3 +48,13 @@ export function measurePage(navigation: NavigationEntry, resources: ResourceEntr
     edge: edgeLocation(navigation),
   };
 }
+
+/** A byte count in the page's language: kilobytes, or megabytes from a million bytes up. */
+export function formatBytes(bytes: number, locale: string) {
+  const megabytes = bytes >= 1_000_000;
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: megabytes ? "megabyte" : "kilobyte",
+    maximumFractionDigits: 1,
+  }).format(bytes / (megabytes ? 1_000_000 : 1000));
+}

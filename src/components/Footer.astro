@@ -89,7 +89,7 @@ const { items } = Astro.props;
 </footer>
 
 <script>
-  import { edgeLocation, measurePage } from "~/scripts/page-metrics";
+  import { edgeLocation, formatBytes, measurePage } from "~/scripts/page-metrics";
 
   const bar = document.querySelector<HTMLElement>("[data-page-metrics]");
   const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
@@ -117,19 +117,14 @@ const { items } = Astro.props;
         performance.getEntriesByType("resource") as PerformanceResourceTiming[],
       );
       const locale = document.documentElement.lang;
-      const kilobytes = new Intl.NumberFormat(locale, {
-        style: "unit",
-        unit: "kilobyte",
-        maximumFractionDigits: 1,
-      });
       const milliseconds = new Intl.NumberFormat(locale, {
         style: "unit",
         unit: "millisecond",
         maximumFractionDigits: 0,
       });
-      fill("html", kilobytes.format(metrics.html / 1000));
-      fill("css", kilobytes.format(metrics.css / 1000));
-      fill("js", kilobytes.format(metrics.js / 1000));
+      fill("html", formatBytes(metrics.html, locale));
+      fill("css", formatBytes(metrics.css, locale));
+      fill("js", formatBytes(metrics.js, locale));
       fill("response", milliseconds.format(metrics.response));
       bar.removeAttribute("aria-busy");
     };
