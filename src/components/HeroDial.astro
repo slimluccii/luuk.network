@@ -195,8 +195,10 @@ const outerDots = range(4).map((row) =>
 <style>
   .hero-dial {
     --dial-spin: 0deg;
-    /* How far across the dial it stays in focus; past this it goes soft, so whatever sits on top reads as nearer. */
-    --dial-focus-end: 100%;
+    /* The dial is in focus inside this ellipse (radii, then centre) and goes soft outside it, like a lens,
+       so whatever sits on top of the soft part reads as nearer. By default the ellipse covers everything. */
+    --dial-focus-size: 400% 400%;
+    --dial-focus-at: 50% 50%;
 
     display: grid;
     perspective: 1600px;
@@ -210,11 +212,11 @@ const outerDots = range(4).map((row) =>
     grid-area: 1 / 1;
   }
 
-  /* Depth of field: sharp in a band through the centre and before the focus end, the blurred copy everywhere else. */
+  /* Depth of field: sharp in a band through the centre and inside the focus ellipse, the blurred copy everywhere else. */
   .hero-dial__layer--sharp {
     mask-image:
       linear-gradient(166deg, transparent 18%, #000 40%, #000 60%, transparent 82%),
-      linear-gradient(to right, #000 calc(var(--dial-focus-end) - 8%), transparent var(--dial-focus-end));
+      radial-gradient(var(--dial-focus-size) at var(--dial-focus-at), #000 85%, transparent);
     mask-composite: intersect;
   }
 
@@ -222,7 +224,7 @@ const outerDots = range(4).map((row) =>
     filter: blur(2.4px);
     mask-image:
       linear-gradient(166deg, #000 18%, transparent 40%, transparent 60%, #000 82%),
-      linear-gradient(to right, transparent calc(var(--dial-focus-end) - 8%), #000 var(--dial-focus-end));
+      radial-gradient(var(--dial-focus-size) at var(--dial-focus-at), transparent 85%, #000);
   }
 
   /* Leaning left, tilted with the top toward you, spinning in its own plane. */

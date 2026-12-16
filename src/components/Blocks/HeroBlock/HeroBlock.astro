@@ -51,9 +51,11 @@ const { block } = Astro.props;
     inset-inline-end: -67cqi;
     inline-size: 200cqi;
 
-    /* Where the scroll marker sits beside the column, the dial goes out of focus behind it. */
+    /* Where the scroll marker sits beside the column, the dial goes out of focus behind it: the focus
+       ellipse is centred low on the left, so its edge curves past the marker and the top right goes soft. */
     @media (width > 1200px) {
-      --dial-focus-end: 64%;
+      --dial-focus-size: 44% 70%;
+      --dial-focus-at: 20% 70%;
     }
 
     /* On narrow screens it may run off the right edge. */
