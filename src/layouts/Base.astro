@@ -166,10 +166,10 @@ const menuItems = await getMenuItems(toLocale(locale));
   }
 
   :global(:root) {
-    /* Room for one control: a line of body text plus its padding, inside the header padding. */
-    --header-block-size: calc(
-      1.5 * var(--typography-scale-body) + 2 * var(--spacing-size-xs) + 2 * var(--spacing-size-l)
-    );
+    /* One control: a line of body text, its padding and its 1px border. */
+    --control-block-size: calc(1.5 * var(--typography-scale-body) + 2 * var(--spacing-size-xs) + 2px);
+    /* The header's controls keep the same space from the edges as the menu button, and that space again below them. */
+    --header-block-size: calc(var(--control-block-size) + 2 * var(--spacing-size-m));
   }
 
   .skip-link:focus {
@@ -266,7 +266,6 @@ const menuItems = await getMenuItems(toLocale(locale));
     overflow: hidden;
 
     &:has(> :global(.hero:first-child), > :global(:first-child > .hero:first-child)) {
-      grid-row: header-start / stack-end;
       padding-block-start: 0;
     }
   }
@@ -284,9 +283,8 @@ const menuItems = await getMenuItems(toLocale(locale));
   .content__layout {
     display: grid;
     position: relative;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: 1fr auto;
     grid-template-areas:
-      "header"
       "stack"
       "footer";
     block-size: 100%;
@@ -308,16 +306,14 @@ const menuItems = await getMenuItems(toLocale(locale));
     block-size: 0;
   }
 
-  /* In its own grid row so it reserves space; a hero first in <main> spans this row and sits under it. */
+  /* Out of the flow, over the top of the page, in the corner like the menu button and as far from the edges. */
   .header {
     display: flex;
-    position: relative;
-    grid-area: header;
-    justify-content: end;
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--spacing-size-m);
+    inset-inline-end: var(--spacing-size-m);
     align-items: start;
     gap: var(--spacing-size-s);
-    z-index: 1;
-    padding: var(--spacing-size-l);
-    block-size: var(--header-block-size);
   }
 </style>
