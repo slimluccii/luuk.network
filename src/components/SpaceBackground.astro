@@ -57,6 +57,17 @@ const wallStyles = wallStylesFor(Astro.url.pathname);
     pointer-events: none;
   }
 
+  /* The light theme's canvas is an old plastered wall, and such a wall is never one color: it
+     has dried lighter in places, darker in others, and has gathered dirt toward its edges. */
+  :global(:root[data-theme="light"]) .space-background {
+    background:
+      radial-gradient(ellipse 60% 45% at 18% 22%, rgb(255 250 235 / 0.4), transparent 70%),
+      radial-gradient(ellipse 40% 35% at 72% 12%, rgb(255 250 235 / 0.28), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 84% 66%, rgb(120 96 60 / 0.1), transparent 70%),
+      radial-gradient(ellipse 70% 40% at 40% 104%, rgb(120 96 60 / 0.14), transparent 70%),
+      radial-gradient(ellipse 120% 120% at 50% 50%, transparent 55%, rgb(110 88 55 / 0.14));
+  }
+
   /* Over the content and the header, under the menu and skip links. */
   .space-foreground {
     z-index: 2;

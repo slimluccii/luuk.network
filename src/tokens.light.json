@@ -20,7 +20,7 @@
       "Haze": { "$type": "color", "$value": "#4296DC" }
     },
     "Surface": {
-      "Canvas": { "$type": "color", "$value": "#F3EEE3" },
+      "Canvas": { "$type": "color", "$value": "#E9DFC9" },
       "Control": { "$type": "color", "$value": "#FFFCF5" },
       "Card": { "$type": "color", "$value": "#FBF8F1" }
     }
