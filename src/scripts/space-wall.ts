@@ -124,14 +124,21 @@ void main() {
   if (uRubbing > 0.5) {
     // Daylight has no lamp. The carving comes up as a rubbing where the pointer passes: the sides
     // of a groove that face away and its depth take the graphite, the face of the wall stays paper,
-    // and a break shows as a dark line. What is left of the gold rubs off as ochre.
+    // and a break shows as a dark line. What is left of the gold rubs off as ochre, and close to
+    // the pointer it shows as gold leaf: the one thing on the paper that gives light back.
     float side = clamp(-dot(nxy, normalize(l.xy + 0.0001)) * 2.2, 0.0, 1.0);
     // Only the grooves count as depth: a broken patch is shallower and shows by its rim alone,
     // or whole areas would turn grey under the text.
     float depth = clamp((1.0 - t.a - 0.25) / 0.3, 0.0, 1.0);
     float mark = clamp(side * 0.55 + depth * 0.6 + seam * 0.5, 0.0, 1.0) * fall * 0.6;
     vec3 graphite = mix(vec3(0.17, 0.16, 0.19), vec3(0.50, 0.33, 0.05), t.b);
-    gl_FragColor = vec4(graphite * mark, mark);
+    // Paper cannot get brighter than itself, so the shine is saturated gold rather than light.
+    float sheen = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 24.0);
+    // The inlay is thin in the texture, so it is read as there or not, and the gold carries a
+    // little further than the graphite does.
+    float leaf = clamp(smoothstep(0.04, 0.3, t.b) * sqrt(fall) * (0.45 + 1.2 * sheen), 0.0, 0.9);
+    vec3 leafColor = mix(vec3(0.72, 0.50, 0.06), vec3(1.0, 0.80, 0.32), sheen);
+    gl_FragColor = vec4(mix(graphite * mark, leafColor, leaf), mix(mark, 1.0, leaf));
     return;
   }
   float diffuse = max(dot(n, l), 0.0);
