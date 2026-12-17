@@ -32,6 +32,9 @@ const FLIGHT_SPEED = 0.06;
 const BEND = 0.45;
 const LENS_STRENGTH = 0.048;
 const LIGHT_RADIUS = 0.25;
+// The light grows with the screen up to a laptop's height. Past that it stays a lamp in the hand:
+// on a large monitor it would otherwise light half the wall at once.
+const LIGHT_SCREEN = 900;
 // Grains per screen stay as in the 680×440 prototype (1600 grains): the count
 // scales with the focal length squared, capped so large screens stay smooth.
 const PROTOTYPE_GRAINS = 1600;
@@ -330,7 +333,8 @@ export function startSpaceDust(
     };
 
     const shortSide = Math.min(width, height);
-    const lightRadius = shortSide * LIGHT_RADIUS;
+    const lightSide = Math.min(shortSide, LIGHT_SCREEN);
+    const lightRadius = lightSide * LIGHT_RADIUS;
     const projected = lenses.map((lens) => {
       lens.z -= flight * 0.9;
       if (lens.z < 0.18) respawn(lens);
@@ -447,7 +451,7 @@ export function startSpaceDust(
       x: pointerLight.x,
       y: pointerLight.y,
       on: pointerOn,
-      radius: shortSide * 0.42,
+      radius: lightSide * 0.42,
       below: box ? box.bottom - box.height * 0.2 : -Infinity,
       rubbing: light,
     });
