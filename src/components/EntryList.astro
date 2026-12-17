@@ -71,7 +71,8 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
 
   .entry {
     --glass-fill: color-mix(in oklch, var(--color-surface-card) 55%, transparent);
-    --glass-depth: inset 0 -6px 16px var(--glass-shade);
+    /* Clear glass: the rim and the lift carry a card, a shade inside it only makes it smoky. */
+    --glass-depth: 0 0 #0000;
 
     display: grid;
     position: relative;

@@ -17,7 +17,7 @@
  *
  * Per theme: in the dark the whole rim is light on the glass. On the light theme's paper the
  * glass is milk glass: lighter than the paper, lit top left, an ink shade on the rest of the
- * rim, and lifted off the page by a soft warm shadow.
+ * rim. In both themes a soft, wide shadow under the glass lifts it off the page.
  */
 :root {
   --glass-rim-light: 255 255 255;
@@ -25,7 +25,7 @@
   --glass-sheen: rgb(255 255 255 / 0.15);
   --glass-sheen-low: rgb(255 255 255 / 0.05);
   --glass-shade: rgb(0 0 0 / 0.25);
-  --glass-lift: 0 0 #0000;
+  --glass-lift: 0 12px 28px -14px rgb(0 0 0 / 0.5);
   --glass-glint-rim: rgb(255 244 214 / 0.85);
   --glass-glint-fill: rgb(255 255 255 / 0.04);
 }
@@ -36,7 +36,7 @@
   --glass-sheen: rgb(255 255 255 / 0.9);
   --glass-sheen-low: rgb(255 255 255 / 0.5);
   --glass-shade: rgb(70 50 20 / 0.08);
-  --glass-lift: 0 1px 2px rgb(70 50 20 / 0.1), 0 10px 24px -10px rgb(70 50 20 / 0.28);
+  --glass-lift: 0 1px 2px rgb(70 50 20 / 0.06), 0 12px 28px -14px rgb(70 50 20 / 0.2);
   --glass-glint-rim: rgb(184 134 11 / 0.75);
   --glass-glint-fill: rgb(255 255 255 / 0.6);
 }
