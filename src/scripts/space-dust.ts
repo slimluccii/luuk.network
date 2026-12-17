@@ -291,6 +291,8 @@ export function startSpaceDust(
   }
 
   let pointerOn = 0;
+  // The wall's own share of the light: it only comes up once the pointer is over the wall.
+  let wallOn = 0;
 
   let time = 0;
   let last = performance.now();
@@ -447,12 +449,17 @@ export function startSpaceDust(
     const light = document.documentElement.dataset.theme === "light";
     const palette = light ? PALETTES.light : PALETTES.dark;
     const box = wallClearOf?.getBoundingClientRect();
+    const wallFrom = box ? box.bottom - box.height * 0.2 : -Infinity;
+    // A pointer above the wall would still reach it with the edge of its light, and in the light
+    // theme that edge shows as a grey band. So the wall stays dark until the pointer is over it,
+    // and then comes up softly.
+    wallOn += ((pointerLight.shining && pointerLight.y > wallFrom ? 1 : 0) - wallOn) * 0.06;
     wall?.draw(width, height, scrollY, {
       x: pointerLight.x,
       y: pointerLight.y,
-      on: pointerOn,
+      on: wallOn,
       radius: lightSide * 0.42,
-      below: box ? box.bottom - box.height * 0.2 : -Infinity,
+      below: wallFrom,
       rubbing: light,
     });
     renderer!.draw([
