@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { lightIn } from "./glass-light";
 
 const box = { left: 100, top: 200, right: 300, bottom: 260 };

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { fitHeight, project } from "./mercator";
 
 const bounds = { west: -10, east: 30, north: 60, south: 35 };

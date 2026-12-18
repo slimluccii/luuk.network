@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { sendContactMessage } from "./send";
 
 const config = { token: "token", sender: "site@example.com", recipient: "me@example.com" };

@@ -7,6 +7,7 @@ icons, comes from [DatoCMS](https://www.datocms.com).
 ## Requirements
 
 - Node.js 24 and npm 11.18 or newer
+- [Vite+](https://viteplus.dev) (`vp`) for checks, tests and tasks
 - A read-only DatoCMS API token
 
 ## Getting started
@@ -21,14 +22,19 @@ types are fetched from DatoCMS on startup.
 
 ## Commands
 
-| Command           | Action                                   |
-| :---------------- | :--------------------------------------- |
-| `npm run dev`     | Start the dev server at `localhost:4321` |
-| `npm run build`   | Build the site to `./.oester/output/`    |
-| `npm run preview` | Preview the build locally                |
-| `npm run check`   | Type-check `.ts` and `.astro` files      |
-| `npm run lint`    | Lint, including type-aware rules         |
-| `npm run format`  | Format everything except `.astro` files  |
+| Command           | Action                                        |
+| :---------------- | :-------------------------------------------- |
+| `npm run dev`     | Start the dev server at `localhost:4321`      |
+| `npm run build`   | Build the site to `./.oester/output/`         |
+| `npm run preview` | Preview the build locally                     |
+| `vp check`        | Format check, lint and type-check `.ts` files |
+| `vp check --fix`  | Format and fix lint issues                    |
+| `vp test`         | Run the tests in watch mode                   |
+| `vp run verify`   | Everything CI runs, including `astro check`   |
+
+Lint, format, test and task settings live in `vite.config.ts`, read by
+[Vite+](https://viteplus.dev). Astro does not load that file. `vp run verify`
+caches `vp check` and the tests, and replays them when no input changed.
 
 ## How it fits together
 
@@ -45,9 +51,10 @@ types are fetched from DatoCMS on startup.
 
 ## Code quality
 
-The pre-commit hook formats staged files with Oxfmt and fixes them with
-`oxlint --fix`, then restages them. Partially staged files are only checked,
-so unstaged changes never end up in a commit.
+The pre-commit hook in `.vite-hooks/` runs `vp staged`, which runs
+`vp check --fix` on the staged files and restages them. Unstaged changes in a
+partially staged file are hidden during the check, so they never end up in a
+commit.
 
 ## Security
 
