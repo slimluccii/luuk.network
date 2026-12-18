@@ -7,11 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check",
-    "lint": "oxlint",
-    "format": "oxfmt",
-    "prepare": "husky",
-    "test": "vitest run"
+    "prepare": "vp config"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.3",
@@ -34,15 +30,14 @@
     "@types/svg-sprite": "0.0.39",
     "culori": "4.0.2",
     "graphql": "16.14.2",
-    "husky": "9.1.7",
-    "oxfmt": "0.72.0",
-    "oxlint": "1.87.0",
-    "oxlint-tsgolint": "7.0.2003",
     "style-dictionary": "5.8.0",
     "svg-sprite": "2.0.4",
     "svgo": "4.1.0",
     "typescript": "6.0.3",
-    "vitest": "5.0.3"
+    "vite-plus": "1.11.1"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
   },
   "engines": {
     "node": "^24.0.0",

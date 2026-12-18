@@ -22,14 +22,12 @@ jobs:
       FRIENDLY_CAPTCHA_SITEKEY: ci-placeholder
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile
       - run: npm audit signatures
       - run: npm audit --omit=dev --audit-level=high
-      - run: npm run check
-      - run: npm test
-      - run: npm run lint
-      - run: npm run format -- --check
+      - run: vp run verify

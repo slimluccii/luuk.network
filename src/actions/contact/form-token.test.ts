@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { createFormToken, verifyFormToken } from "./form-token";
 
 const secret = "test-secret";
