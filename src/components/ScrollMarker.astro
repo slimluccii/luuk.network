@@ -22,10 +22,48 @@ const { class: className, ...props } = Astro.props;
     <ol class="scroll-marker__sections" role="list"></ol>
     <span class="scroll-marker__position" aria-hidden="true"></span>
     {/* On the compact rail: the position marker in flight, with the name of the point it reached. */}
-    <span class="scroll-marker__beacon" aria-hidden="true"><span class="scroll-marker__callout glass"></span></span>
+    <span class="scroll-marker__beacon" aria-hidden="true">
+      <span class="scroll-marker__callout glass"></span>
+    </span>
     {/* Finials at both ends, like the caps of a curtain rod. */}
-    <a class="scroll-marker__finial scroll-marker__finial--start" href="#intro"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span class="scroll-marker__name">{t("marker_intro")}</span></a>
-    <a class="scroll-marker__finial scroll-marker__finial--end" href="#footer"><span class="scroll-marker__sun"><svg aria-hidden="true" viewBox="-11 -11 22 22"><circle r="3.6" fill="var(--color-surface-canvas)" stroke="currentColor" stroke-width="0.6" /><circle r="1.2" fill="currentColor" /><path d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75" stroke="currentColor" stroke-width="0.45" /></svg></span><span class="scroll-marker__name">{t("marker_end")}</span></a>
+    <a class="scroll-marker__finial scroll-marker__finial--start" href="#intro">
+      <span class="scroll-marker__sun">
+        <svg aria-hidden="true" viewBox="-11 -11 22 22">
+          <circle
+            r="3.6"
+            fill="var(--color-surface-canvas)"
+            stroke="currentColor"
+            stroke-width="0.6"
+          />
+          <circle r="1.2" fill="currentColor" />
+          <path
+            d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75"
+            stroke="currentColor"
+            stroke-width="0.45"
+          />
+        </svg>
+      </span>
+      <span class="scroll-marker__name">{t("marker_intro")}</span>
+    </a>
+    <a class="scroll-marker__finial scroll-marker__finial--end" href="#footer">
+      <span class="scroll-marker__sun">
+        <svg aria-hidden="true" viewBox="-11 -11 22 22">
+          <circle
+            r="3.6"
+            fill="var(--color-surface-canvas)"
+            stroke="currentColor"
+            stroke-width="0.6"
+          />
+          <circle r="1.2" fill="currentColor" />
+          <path
+            d="M5.5 0.0L9.5 0.0M4.76 2.75L6.5 3.75M2.75 4.76L3.75 6.5M0.0 5.5L0.0 9.5M-2.75 4.76L-3.75 6.5M-4.76 2.75L-6.5 3.75M-5.5 0.0L-9.5 0.0M-4.76 -2.75L-6.5 -3.75M-2.75 -4.76L-3.75 -6.5M-0.0 -5.5L-0.0 -9.5M2.75 -4.76L3.75 -6.5M4.76 -2.75L6.5 -3.75"
+            stroke="currentColor"
+            stroke-width="0.45"
+          />
+        </svg>
+      </span>
+      <span class="scroll-marker__name">{t("marker_end")}</span>
+    </a>
   </div>
 </nav>
 
@@ -79,16 +117,21 @@ const { class: className, ...props } = Astro.props;
       // The last long tick stays free, so the end always has room after the last section and stays reachable.
       const lastTick = (Math.floor(height / LONG_TICK) - 1) * LONG_TICK;
       const ticks = items.map((entry) => {
-        const line = parseFloat(getComputedStyle(entry.heading).scrollMarginBlockStart) || innerHeight / 4;
+        const line =
+          parseFloat(getComputedStyle(entry.heading).scrollMarginBlockStart) || innerHeight / 4;
         const top = entry.heading.getBoundingClientRect().top + scrollY - line;
         entry.reach = Math.min(1, Math.max(0, top / maxScroll()));
         return Math.round((entry.reach * height) / LONG_TICK) * LONG_TICK;
       });
       // Spread forward so no two share a tick, then back from the last free tick so the
       // sections near the end step aside instead of piling up on it.
-      for (let i = 0; i < ticks.length; i++) ticks[i] = Math.max(ticks[i], (ticks[i - 1] ?? -LONG_TICK) + LONG_TICK);
+      for (let i = 0; i < ticks.length; i++)
+        ticks[i] = Math.max(ticks[i], (ticks[i - 1] ?? -LONG_TICK) + LONG_TICK);
       for (let i = ticks.length - 1; i >= 0; i--) {
-        ticks[i] = Math.max(0, Math.min(ticks[i], (ticks[i + 1] ?? lastTick + LONG_TICK) - LONG_TICK));
+        ticks[i] = Math.max(
+          0,
+          Math.min(ticks[i], (ticks[i + 1] ?? lastTick + LONG_TICK) - LONG_TICK),
+        );
       }
       items.forEach((entry, i) => {
         entry.at = ticks[i] / height;
@@ -108,11 +151,18 @@ const { class: className, ...props } = Astro.props;
       linkedStops = next;
       for (const animation of linked) animation.cancel();
       const timeline = new ScrollTimeline({ source: document.documentElement });
-      const stops = [{ offset: 0, at: 0 }, ...items.map(({ reach, at }) => ({ offset: reach, at })), { offset: 1, at: 1 }];
+      const stops = [
+        { offset: 0, at: 0 },
+        ...items.map(({ reach, at }) => ({ offset: reach, at })),
+        { offset: 1, at: 1 },
+      ];
       const percent = (at: number) => `${at * 100}%`;
       linked = [
         gold.animate(
-          stops.map(({ offset, at }) => ({ offset, clipPath: `inset(0 0 calc(${percent(1 - at)} - 1px) 0)` })),
+          stops.map(({ offset, at }) => ({
+            offset,
+            clipPath: `inset(0 0 calc(${percent(1 - at)} - 1px) 0)`,
+          })),
           { timeline, fill: "both" },
         ),
         position.animate(
@@ -219,7 +269,11 @@ const { class: className, ...props } = Astro.props;
       // but never out of order: the start before the first section, the end after the last.
       const margin = LONG_TICK / track.clientHeight;
       touchEnd("start", progress <= Math.min(margin, items[0].reach - margin / 2));
-      touchEnd("end", progress >= Math.min(0.995, Math.max(1 - margin, items[items.length - 1].reach + margin / 2)));
+      touchEnd(
+        "end",
+        progress >=
+          Math.min(0.995, Math.max(1 - margin, items[items.length - 1].reach + margin / 2)),
+      );
       let reached = -1;
       items.forEach((entry, index) => {
         const passed = progress >= entry.reach - 0.002;
@@ -295,7 +349,8 @@ const { class: className, ...props } = Astro.props;
          plus the sun at each end of the track (22px out, 11px radius). */
       --rail-start: calc(var(--header-block-size) + 33px);
       --rail-end: calc(
-        max(var(--spacing-size-m), env(safe-area-inset-bottom)) + var(--control-block-size) + var(--spacing-size-m) + 33px
+        max(var(--spacing-size-m), env(safe-area-inset-bottom)) + var(--control-block-size) +
+          var(--spacing-size-m) + 33px
       );
 
       /* A fixed length from the smallest viewport, not stretched between top and bottom: on phones
@@ -348,10 +403,10 @@ const { class: className, ...props } = Astro.props;
     scale: -1 1;
     background:
       linear-gradient(var(--ruler), var(--ruler)) 0 0 / 1px 100% no-repeat,
-      repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 50px) 2px 0 / 9px 100%
-        no-repeat,
-      repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 25px) 2px 0 / 6px 100%
-        no-repeat,
+      repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 50px) 2px 0 / 9px
+        100% no-repeat,
+      repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 25px) 2px 0 / 6px
+        100% no-repeat,
       repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 5px) 2px 0 / 3px 100%
         no-repeat;
   }
@@ -390,7 +445,10 @@ const { class: className, ...props } = Astro.props;
     inset-inline-start: calc(var(--marker-line) + 0.5px);
     border: 1px solid var(--color-brand-primary);
     border-radius: 50%;
-    background: radial-gradient(var(--color-brand-primary) 0 1.5px, var(--color-surface-canvas) 2px);
+    background: radial-gradient(
+      var(--color-brand-primary) 0 1.5px,
+      var(--color-surface-canvas) 2px
+    );
     inline-size: 7px;
     block-size: 7px;
     opacity: 0;
@@ -510,7 +568,11 @@ const { class: className, ...props } = Astro.props;
       opacity: 0;
       transition: opacity var(--motion-feedback) ease;
       border-radius: 50%;
-      background: radial-gradient(color-mix(in srgb, var(--color-brand-primary) 55%, transparent), color-mix(in srgb, var(--color-brand-primary) 15%, transparent) 40%, transparent 70%);
+      background: radial-gradient(
+        color-mix(in srgb, var(--color-brand-primary) 55%, transparent),
+        color-mix(in srgb, var(--color-brand-primary) 15%, transparent) 40%,
+        transparent 70%
+      );
       content: "";
     }
 
@@ -626,7 +688,10 @@ const { class: className, ...props } = Astro.props;
     translate: calc(-50% + 0.5px) 0;
     border: 1px solid color-mix(in srgb, var(--color-text-base) 25%, transparent);
     border-radius: 50%;
-    background: radial-gradient(color-mix(in srgb, var(--color-text-base) 30%, transparent) 0 1px, var(--color-surface-canvas) 1.5px);
+    background: radial-gradient(
+      color-mix(in srgb, var(--color-text-base) 30%, transparent) 0 1px,
+      var(--color-surface-canvas) 1.5px
+    );
     inline-size: 7px;
     block-size: 7px;
 
@@ -642,21 +707,30 @@ const { class: className, ...props } = Astro.props;
     /* Crown: twelve short ticks around the node. */
     &::before {
       opacity: 0;
-      background: repeating-conic-gradient(var(--color-brand-primary) 0 3deg, transparent 3deg 30deg);
+      background: repeating-conic-gradient(
+        var(--color-brand-primary) 0 3deg,
+        transparent 3deg 30deg
+      );
       mask: radial-gradient(transparent 6px, #000 6.5px 9px, transparent 9.5px);
     }
   }
 
   [data-passed] .scroll-marker__node {
     border-color: color-mix(in srgb, var(--color-brand-primary) 70%, transparent);
-    background: radial-gradient(color-mix(in srgb, var(--color-brand-primary) 70%, transparent) 0 1px, var(--color-surface-canvas) 1.5px);
+    background: radial-gradient(
+      color-mix(in srgb, var(--color-brand-primary) 70%, transparent) 0 1px,
+      var(--color-surface-canvas) 1.5px
+    );
   }
 
   [data-current] .scroll-marker__node {
     /* A soft gold glow stays behind the current section. */
     box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
     border-color: var(--color-brand-primary);
-    background: radial-gradient(var(--color-brand-primary) 0 1.5px, var(--color-surface-canvas) 2px);
+    background: radial-gradient(
+      var(--color-brand-primary) 0 1.5px,
+      var(--color-surface-canvas) 2px
+    );
     inline-size: 10px;
     block-size: 10px;
 

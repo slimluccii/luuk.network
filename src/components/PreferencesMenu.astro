@@ -4,7 +4,8 @@ import Icon from "~/components/Icon.astro";
 import Preferences from "~/components/Preferences.astro";
 import { t } from "~/i18n";
 
-type Props = HTMLAttributes<"div"> & Pick<ComponentProps<typeof Preferences>, "current" | "translations">;
+type Props = HTMLAttributes<"div"> &
+  Pick<ComponentProps<typeof Preferences>, "current" | "translations">;
 
 const { current, translations, class: className, ...props } = Astro.props;
 const panelId = `preferences-${crypto.randomUUID()}`;

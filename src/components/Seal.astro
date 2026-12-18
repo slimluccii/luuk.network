@@ -15,7 +15,8 @@ const { class: className, ...props } = Astro.props;
 const TAU = Math.PI * 2;
 const TOP = -Math.PI / 2;
 const round = (n: number) => Math.round(n * 10) / 10;
-const point = (angle: number, r: number) => `${round(Math.cos(angle) * r)} ${round(Math.sin(angle) * r)}`;
+const point = (angle: number, r: number) =>
+  `${round(Math.cos(angle) * r)} ${round(Math.sin(angle) * r)}`;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 const RIM = 84;
@@ -90,9 +91,13 @@ const rays = range(16)
   <circle r={RIM} stroke-width="1.8"></circle>
   <path d={ticks} stroke-width="0.9"></path>
   <circle r="56" stroke-width="0.8" stroke-dasharray="1.6 2.4"></circle>
-  {SIGNS.map((d, i) => <path d={d} stroke-width="1.2" transform={`rotate(${i * 30}) translate(0 ${-BAND})`} />)}
+  {SIGNS.map((d, i) => (
+    <path d={d} stroke-width="1.2" transform={`rotate(${i * 30}) translate(0 ${-BAND})`} />
+  ))}
   <path d={star} stroke-width="0.6"></path>
-  {starPoints.map(([cx, cy]) => <circle cx={cx} cy={cy} r="1.6" fill="currentColor" stroke="none" />)}
+  {starPoints.map(([cx, cy]) => (
+    <circle cx={cx} cy={cy} r="1.6" fill="currentColor" stroke="none" />
+  ))}
   {/* The sun sits in front of the star, in the highlight color. */}
   <g class="seal__sun">
     <circle class="seal__disc" r="38" stroke="none"></circle>

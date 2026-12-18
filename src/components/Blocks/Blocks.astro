@@ -7,19 +7,17 @@ const { blocks } = Astro.props;
 ---
 
 <div class="blocks">
-  {
-    blocks.map(async (block) => {
-      const blockName = block.__typename.replace("Record", "");
+  {blocks.map(async (block) => {
+    const blockName = block.__typename.replace("Record", "");
 
-      try {
-        const Block = (await import(`./${blockName}/${blockName}.astro`)).default;
-        return <Block block={block} />;
-      } catch (error) {
-        console.error(`Error loading block ${blockName}`, error);
-        return null;
-      }
-    })
-  }
+    try {
+      const Block = (await import(`./${blockName}/${blockName}.astro`)).default;
+      return <Block block={block} />;
+    } catch (error) {
+      console.error(`Error loading block ${blockName}`, error);
+      return null;
+    }
+  })}
 </div>
 
 <style>

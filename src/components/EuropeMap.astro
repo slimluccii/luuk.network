@@ -19,7 +19,8 @@ const points = services.map((service) => ({
 const pins = points.map((pin) => ({
   ...pin,
   labelLeft: points.some(
-    (other) => other !== pin && other.x > pin.x && Math.hypot(other.x - pin.x, other.y - pin.y) < 150,
+    (other) =>
+      other !== pin && other.x > pin.x && Math.hypot(other.x - pin.x, other.y - pin.y) < 150,
   ),
 }));
 ---
@@ -31,24 +32,22 @@ const pins = points.map((pin) => ({
 >
   <path class="europe-map__land" d={outline.other} />
   <path class="europe-map__eu" d={outline.eu} />
-  {
-    pins.map((pin) => (
-      <g class="europe-map__pin" transform={`translate(${pin.x} ${pin.y})`}>
-        <circle class="europe-map__halo" r="28" />
-        <circle class="europe-map__dot" r="11" />
-        {labels && (
-          <text
-            class="europe-map__label"
-            x={pin.labelLeft ? -20 : 20}
-            y="-20"
-            text-anchor={pin.labelLeft ? "end" : "start"}
-          >
-            {pin.name}
-          </text>
-        )}
-      </g>
-    ))
-  }
+  {pins.map((pin) => (
+    <g class="europe-map__pin" transform={`translate(${pin.x} ${pin.y})`}>
+      <circle class="europe-map__halo" r="28" />
+      <circle class="europe-map__dot" r="11" />
+      {labels && (
+        <text
+          class="europe-map__label"
+          x={pin.labelLeft ? -20 : 20}
+          y="-20"
+          text-anchor={pin.labelLeft ? "end" : "start"}
+        >
+          {pin.name}
+        </text>
+      )}
+    </g>
+  ))}
 </svg>
 
 <style>

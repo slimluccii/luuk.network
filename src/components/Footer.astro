@@ -19,51 +19,52 @@ const { items } = Astro.props;
   <div class="footer__about">
     <p>{t("footer_about")}</p>
     <p>
-      &copy; {new Date().getFullYear()} Luuk Brauckmann. <a
+      &copy; {new Date().getFullYear()} Luuk Brauckmann.{" "}
+      <a
         class="footer__license"
         href="https://creativecommons.org/licenses/by/4.0/"
         target="_blank"
-        rel="license noopener noreferrer">CC BY 4.0</a
+        rel="license noopener noreferrer"
       >
+        CC BY 4.0
+      </a>
     </p>
   </div>
 
   <div class="footer__links">
     <nav aria-labelledby="footer-pages-heading" data-footer-nav>
-      <h3 id="footer-pages-heading" class="footer__heading">{t("pages")}</h3>
+      <h3 id="footer-pages-heading" class="footer__heading">
+        {t("pages")}
+      </h3>
       <ul class="footer__list" role="list">
-        {
-          items.map(({ href, label }) => (
-            <li>
-              <a class="link-plain" href={href}>
-                {label}
-              </a>
-            </li>
-          ))
-        }
+        {items.map(({ href, label }) => (
+          <li>
+            <a class="link-plain" href={href}>
+              {label}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
 
     <div>
-      <h3 id="footer-elsewhere-heading" class="footer__heading">{t("footer_elsewhere")}</h3>
+      <h3 id="footer-elsewhere-heading" class="footer__heading">
+        {t("footer_elsewhere")}
+      </h3>
       <ul class="footer__list" role="list" aria-labelledby="footer-elsewhere-heading">
-        {
-          socialLinks.map(({ href, title }) => (
-            <li>
-              <a class="link-plain" href={href} target="_blank" rel="noopener noreferrer">
-                {title}
-              </a>
-            </li>
-          ))
-        }
+        {socialLinks.map(({ href, title }) => (
+          <li>
+            <a class="link-plain" href={href} target="_blank" rel="noopener noreferrer">
+              {title}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   </div>
 
-  {
-    /* What this visit cost, filled in by the script below. Hidden without scripts; with them it
-       shows placeholders at once and the numbers after the page has loaded. */
-  }
+  {/* What this visit cost, filled in by the script below. Hidden without scripts; with them it
+       shows placeholders at once and the numbers after the page has loaded. */}
   <dl class="footer__metrics" hidden data-page-metrics>
     <div>
       <dt>HTML</dt>
@@ -128,7 +129,10 @@ const { items } = Astro.props;
           .then(async (response) => {
             const code = edgeFromServerHeader(response.headers.get("server"));
             // The list of cities is only fetched once there is a code to look up.
-            showEdge(code && (await import("~/scripts/edge-city")).edgeCity(code, document.documentElement.lang));
+            showEdge(
+              code &&
+                (await import("~/scripts/edge-city")).edgeCity(code, document.documentElement.lang),
+            );
           })
           .catch(() => showEdge(undefined)),
       );
@@ -279,13 +283,14 @@ const { items } = Astro.props;
     /* Until its number is in, a value is a soft bar of about its width with a light passing over. */
     dd:empty {
       border-radius: var(--radius-pill);
-      background: linear-gradient(
-          100deg,
-          transparent 30%,
-          color-mix(in srgb, currentColor 22%, transparent) 50%,
-          transparent 70%
-        )
-        0 0 / 200% 100%,
+      background:
+        linear-gradient(
+            100deg,
+            transparent 30%,
+            color-mix(in srgb, currentColor 22%, transparent) 50%,
+            transparent 70%
+          )
+          0 0 / 200% 100%,
         color-mix(in srgb, currentColor 12%, transparent);
       inline-size: 5ch;
       block-size: 0.8em;

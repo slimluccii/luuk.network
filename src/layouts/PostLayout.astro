@@ -44,45 +44,39 @@ const dateFormat: Intl.DateTimeFormatOptions = {
   <BackLink slot="back" href={data.indexPage.path} overview={data.indexPage.title ?? ""} />
   <article class="post">
     <PageHero class="post__header">
-      {
-        eyebrow.length > 0 && (
-          <HeroMeta>
-            {eyebrow.map((part, index) => (
-              <>
-                {index > 0 && (
-                  <>
-                    {" "}
-                    <span class="post__separator" aria-hidden="true">
-                      •
-                    </span>{" "}
-                  </>
-                )}
-                {part}
-              </>
-            ))}
-          </HeroMeta>
-        )
-      }
+      {eyebrow.length > 0 && (
+        <HeroMeta>
+          {eyebrow.map((part, index) => (
+            <>
+              {index > 0 && (
+                <>
+                  {" "}
+                  <span class="post__separator" aria-hidden="true">
+                    •
+                  </span>{" "}
+                </>
+              )}
+              {part}
+            </>
+          ))}
+        </HeroMeta>
+      )}
       <HeroTitle>{data.title}</HeroTitle>
       <div class="post__meta">
-        {
-          data._firstPublishedAt && (
-            <time datetime={data._firstPublishedAt}>{d(data._firstPublishedAt, dateFormat)}</time>
-          )
-        }
+        {data._firstPublishedAt && (
+          <time datetime={data._firstPublishedAt}>{d(data._firstPublishedAt, dateFormat)}</time>
+        )}
         {tags.length > 0 && <TagList tags={tags} />}
       </div>
-      {
-        data.sourceUrl && (
-          <p class="post__source">
-            {t("originally_published_on")}{" "}
-            <a class="link-plain" href={data.sourceUrl}>
-              {sourceHost}
-              <span aria-hidden="true"> ↗</span>
-            </a>
-          </p>
-        )
-      }
+      {data.sourceUrl && (
+        <p class="post__source">
+          {t("originally_published_on")}{" "}
+          <a class="link-plain" href={data.sourceUrl}>
+            {sourceHost}
+            <span aria-hidden="true"> ↗</span>
+          </a>
+        </p>
+      )}
     </PageHero>
 
     {data.content && <StructuredText data={data.content as CdaStructuredTextValue} />}

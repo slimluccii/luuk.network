@@ -72,13 +72,14 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       this.next = next;
       this.items = [...scroller.children].filter((child) => child instanceof HTMLElement);
 
-
       // aria-disabled instead of disabled, so a focused button keeps focus at either end.
       previous.addEventListener("click", () => {
-        if (previous.getAttribute("aria-disabled") !== "true") this.scrollToItem(this.currentIndex() - 1);
+        if (previous.getAttribute("aria-disabled") !== "true")
+          this.scrollToItem(this.currentIndex() - 1);
       });
       next.addEventListener("click", () => {
-        if (next.getAttribute("aria-disabled") !== "true") this.scrollToItem(this.currentIndex() + 1);
+        if (next.getAttribute("aria-disabled") !== "true")
+          this.scrollToItem(this.currentIndex() + 1);
       });
       scroller.addEventListener("scroll", () => this.update(), { passive: true });
       this.resizeObserver.observe(scroller);
@@ -91,7 +92,9 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
 
     private itemCenter(item: HTMLElement) {
       const { left, width } = item.getBoundingClientRect();
-      return left - this.scroller.getBoundingClientRect().left + this.scroller.scrollLeft + width / 2;
+      return (
+        left - this.scroller.getBoundingClientRect().left + this.scroller.scrollLeft + width / 2
+      );
     }
 
     private currentIndex() {
@@ -102,7 +105,10 @@ const scrollerId = `carousel-${crypto.randomUUID()}`;
       const center = scrollLeft + clientWidth / 2;
       let nearest = 0;
       this.items.forEach((item, index) => {
-        if (Math.abs(this.itemCenter(item) - center) < Math.abs(this.itemCenter(this.items[nearest]) - center)) {
+        if (
+          Math.abs(this.itemCenter(item) - center) <
+          Math.abs(this.itemCenter(this.items[nearest]) - center)
+        ) {
           nearest = index;
         }
       });

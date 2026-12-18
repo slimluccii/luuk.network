@@ -83,24 +83,12 @@ const menuItems = await getMenuItems(toLocale(locale));
     />
     <link rel="canonical" href={canonical} />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
-    {
-      translations.map(({ locale, path }) => (
-        <link
-          rel="alternate"
-          hreflang={locale}
-          href={new URL(path, Astro.site)}
-        />
-      ))
-    }
-    {
-      xDefault && (
-        <link
-          rel="alternate"
-          hreflang="x-default"
-          href={new URL(xDefault.path, Astro.site)}
-        />
-      )
-    }
+    {translations.map(({ locale, path }) => (
+      <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+    ))}
+    {xDefault && (
+      <link rel="alternate" hreflang="x-default" href={new URL(xDefault.path, Astro.site)} />
+    )}
     <slot name="head" />
   </head>
   <body>
@@ -112,7 +100,12 @@ const menuItems = await getMenuItems(toLocale(locale));
       {t("skip_to_navigation")}
     </Button>
     <div class="page">
-      <Menu items={menuItems} currentPageTitle={title} locale={locale} translations={translations} />
+      <Menu
+        items={menuItems}
+        currentPageTitle={title}
+        locale={locale}
+        translations={translations}
+      />
       <div class="content">
         {/* Sticky, so jumping here keeps the vertical scroll position. */}
         <span id="page" class="page-anchor"></span>
@@ -122,16 +115,18 @@ const menuItems = await getMenuItems(toLocale(locale));
             <a class="header__home" href={`/${locale}/`} aria-label={t("homepage")}>
               <Logo />
             </a>
-            <PreferencesMenu class="header__preferences" current={locale} translations={translations} />
+            <PreferencesMenu
+              class="header__preferences"
+              current={locale}
+              translations={translations}
+            />
           </header>
 
-          {
-            Astro.slots.has("back") && (
-              <div class="back">
-                <slot name="back" />
-              </div>
-            )
-          }
+          {Astro.slots.has("back") && (
+            <div class="back">
+              <slot name="back" />
+            </div>
+          )}
 
           <main id="main">
             <slot />
@@ -192,7 +187,9 @@ const menuItems = await getMenuItems(toLocale(locale));
 
   :global(:root) {
     /* One control: a line of body text, its padding and its 1px border. */
-    --control-block-size: calc(1.5 * var(--typography-scale-body) + 2 * var(--spacing-size-xs) + 2px);
+    --control-block-size: calc(
+      1.5 * var(--typography-scale-body) + 2 * var(--spacing-size-xs) + 2px
+    );
     /* The header's controls keep the same space from the edges as the menu button, and that space again below them. */
     --header-block-size: calc(var(--control-block-size) + 2 * var(--spacing-size-m));
   }

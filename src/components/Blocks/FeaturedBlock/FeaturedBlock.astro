@@ -31,7 +31,7 @@ type ItemData = {
 };
 
 const resolved = await Promise.all(
-  block.pages.map((page) => getEntry("pages", `${locale}/${page.id}`))
+  block.pages.map((page) => getEntry("pages", `${locale}/${page.id}`)),
 );
 const items = resolved
   .filter((entry) => entry !== undefined)
@@ -42,33 +42,27 @@ const seeAll = block.link ? await resolveLink(block.link) : undefined;
 ---
 
 <Section>
-  {
-    block.title && (
-      <SectionHeader>
-        <SectionTitle id={titleId}>{block.title}</SectionTitle>
-      </SectionHeader>
-    )
-  }
+  {block.title && (
+    <SectionHeader>
+      <SectionTitle id={titleId}>{block.title}</SectionTitle>
+    </SectionHeader>
+  )}
 
   <Carousel aria-labelledby={block.title ? titleId : undefined}>
-    {
-      items.map((data) => (
-        <CarouselItem
-          href={data.path}
-          title={data.title ?? data.slug}
-          description={data.description ?? ""}
-          cover={data.cover?.responsiveImage ?? undefined}
-        />
-      ))
-    }
+    {items.map((data) => (
+      <CarouselItem
+        href={data.path}
+        title={data.title ?? data.slug}
+        description={data.description ?? ""}
+        cover={data.cover?.responsiveImage ?? undefined}
+      />
+    ))}
   </Carousel>
-  {
-    seeAll && (
-      <SectionActions>
-        <Button as="a" variant="secondary" icon={seeAll.icon} href={seeAll.href}>
-          {seeAll.label}
-        </Button>
-      </SectionActions>
-    )
-  }
+  {seeAll && (
+    <SectionActions>
+      <Button as="a" variant="secondary" icon={seeAll.icon} href={seeAll.href}>
+        {seeAll.label}
+      </Button>
+    </SectionActions>
+  )}
 </Section>

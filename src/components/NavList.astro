@@ -10,50 +10,32 @@ interface Props {
   markActive?: boolean;
 }
 
-const {
-  items,
-  currentPageTitle,
-  showSubList = false,
-  markActive = true,
-} = Astro.props;
+const { items, currentPageTitle, showSubList = false, markActive = true } = Astro.props;
 
 const { pathname } = Astro.url;
 ---
 
-<ul
-  class:list={["nav-list", { "nav-list--mark-active": markActive }]}
-  role="list"
->
-  {
-    items.map(({ href, label }) => {
-      const state = getCurrentState(pathname, href);
-      return (
-        <li>
-          <a
-            class="nav-list__link link-plain"
-            href={href}
-            aria-current={ariaCurrent(state)}
-          >
-            {label}
-          </a>
-          {showSubList && state === "section" && currentPageTitle && (
-            <ul class="nav-list__sublist" role="list">
-              <li>
-                <a
-                  class="nav-list-sublink link-plain"
-                  href={pathname}
-                  aria-current="page"
-                >
-                  <Icon class="nav-list-sublink__icon" name="corner-down-right" />
-                  <span>{currentPageTitle}</span>
-                </a>
-              </li>
-            </ul>
-          )}
-        </li>
-      );
-    })
-  }
+<ul class:list={["nav-list", { "nav-list--mark-active": markActive }]} role="list">
+  {items.map(({ href, label }) => {
+    const state = getCurrentState(pathname, href);
+    return (
+      <li>
+        <a class="nav-list__link link-plain" href={href} aria-current={ariaCurrent(state)}>
+          {label}
+        </a>
+        {showSubList && state === "section" && currentPageTitle && (
+          <ul class="nav-list__sublist" role="list">
+            <li>
+              <a class="nav-list-sublink link-plain" href={pathname} aria-current="page">
+                <Icon class="nav-list-sublink__icon" name="corner-down-right" />
+                <span>{currentPageTitle}</span>
+              </a>
+            </li>
+          </ul>
+        )}
+      </li>
+    );
+  })}
 </ul>
 
 <style>
@@ -89,8 +71,8 @@ const { pathname } = Astro.url;
       inline-size: 12px;
       background:
         linear-gradient(var(--ruler), var(--ruler)) 0 0 / 1px 100% no-repeat,
-        repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 5px) 1px 0 / 4px 100%
-          no-repeat;
+        repeating-linear-gradient(to bottom, var(--ruler) 0 1px, transparent 1px 5px) 1px 0 / 4px
+          100% no-repeat;
       content: "";
     }
   }
@@ -141,7 +123,10 @@ const { pathname } = Astro.url;
       translate: -3px -50%;
       border: 1px solid color-mix(in srgb, var(--color-text-base) 25%, transparent);
       border-radius: 50%;
-      background: radial-gradient(color-mix(in srgb, var(--color-text-base) 30%, transparent) 0 1px, var(--color-surface-canvas) 1.5px);
+      background: radial-gradient(
+        color-mix(in srgb, var(--color-text-base) 30%, transparent) 0 1px,
+        var(--color-surface-canvas) 1.5px
+      );
       inline-size: 7px;
       block-size: 7px;
       content: "";
@@ -155,7 +140,10 @@ const { pathname } = Astro.url;
       translate: -10.5px -50%;
       opacity: 0;
       border-radius: 50%;
-      background: repeating-conic-gradient(var(--color-brand-primary) 0 3deg, transparent 3deg 30deg);
+      background: repeating-conic-gradient(
+        var(--color-brand-primary) 0 3deg,
+        transparent 3deg 30deg
+      );
       inline-size: 22px;
       block-size: 22px;
       content: "";
@@ -189,7 +177,10 @@ const { pathname } = Astro.url;
         translate: -4.5px -50%;
         box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
         border-color: var(--color-brand-primary);
-        background: radial-gradient(var(--color-brand-primary) 0 1.5px, var(--color-surface-canvas) 2px);
+        background: radial-gradient(
+          var(--color-brand-primary) 0 1.5px,
+          var(--color-surface-canvas) 2px
+        );
         inline-size: 10px;
         block-size: 10px;
       }

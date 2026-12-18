@@ -33,14 +33,17 @@ type ItemData = {
   technologies?: Array<{ name?: string | null }>;
 };
 
-const names = (list: Array<{ name?: string | null } | null | undefined> = []) =>
-  [...new Set(list.map((item) => item?.name).filter((name): name is string => !!name))];
+const names = (list: Array<{ name?: string | null } | null | undefined> = []) => [
+  ...new Set(list.map((item) => item?.name).filter((name): name is string => !!name)),
+];
 
 const items = (await getCollection("pages"))
   .map((entry) => entry.data as ItemData)
   .filter((data) => data.locale === locale && data._modelApiKey === block.model)
   .sort((a, b) =>
-    (b.startDate ?? b._firstPublishedAt ?? "").localeCompare(a.startDate ?? a._firstPublishedAt ?? ""),
+    (b.startDate ?? b._firstPublishedAt ?? "").localeCompare(
+      a.startDate ?? a._firstPublishedAt ?? "",
+    ),
   );
 
 const entries = items.map((data) => ({
@@ -59,13 +62,11 @@ const entries = items.map((data) => ({
 ---
 
 <Section>
-  {
-    entries.length > 0 ? (
-      <EntryList entries={entries} headingLevel={3} />
-    ) : (
-      <EmptyState>
-        <p>{t("list_empty")}</p>
-      </EmptyState>
-    )
-  }
+  {entries.length > 0 ? (
+    <EntryList entries={entries} headingLevel={3} />
+  ) : (
+    <EmptyState>
+      <p>{t("list_empty")}</p>
+    </EmptyState>
+  )}
 </Section>

@@ -22,8 +22,7 @@ const { class: className, ...props } = Astro.props;
     gap: var(--spacing-size-xs);
     /* No taller than it needs to be: clear of the header's controls and the back link, then the title. */
     padding: calc(var(--header-block-size) + var(--spacing-size-l) + var(--spacing-size-s))
-      var(--spacing-size-l)
-      calc(var(--spacing-size-l) + 12px);
+      var(--spacing-size-l) calc(var(--spacing-size-l) + 12px);
 
     /* A hairline under the title, fading out to the right. Plain, not a ruler: the page already has
        the nav's and the scroll marker's. */
@@ -45,7 +44,10 @@ const { class: className, ...props } = Astro.props;
       box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
       border: 1px solid var(--color-brand-primary);
       border-radius: 50%;
-      background: radial-gradient(var(--color-brand-primary) 0 1.5px, var(--color-surface-canvas) 2px);
+      background: radial-gradient(
+        var(--color-brand-primary) 0 1.5px,
+        var(--color-surface-canvas) 2px
+      );
       inline-size: 9px;
       block-size: 9px;
       content: "";
