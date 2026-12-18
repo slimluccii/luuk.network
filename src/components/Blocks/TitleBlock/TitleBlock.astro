@@ -14,15 +14,13 @@ const Tag = `h${level}` as `h${1 | 2 | 3 | 4 | 5 | 6}`;
 ---
 
 {/* A page's own title opens the page; a lower heading is just a heading between blocks. */}
-{
-  level === 1 ? (
-    <PageHero class="title-block--page">
-      <Tag class="title-block__title">{block.title}</Tag>
-    </PageHero>
-  ) : (
-    <Tag class="title-block">{block.title}</Tag>
-  )
-}
+{level === 1 ? (
+  <PageHero class="title-block--page">
+    <Tag class="title-block__title">{block.title}</Tag>
+  </PageHero>
+) : (
+  <Tag class="title-block">{block.title}</Tag>
+)}
 
 <style>
   .title-block {

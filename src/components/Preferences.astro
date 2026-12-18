@@ -26,49 +26,61 @@ const languageName = (locale: string) =>
 
 {/* How a visitor wants to read the site: in which language, in which theme, with or without motion. */}
 <div {...props} class:list={["preferences", className]}>
-  {
-    locales.length > 0 && (
-      <div class="preferences__group" role="group" aria-labelledby={`language-${id}`}>
-        <p id={`language-${id}`} class="preferences__label">
-          {t("language")}
-        </p>
-        <ul class="preferences__options" role="list">
-          {locales.map(({ locale, path }) => (
-            <li>
-              <a
-                class="preferences__option link-plain"
-                href={path}
-                hreflang={locale}
-                lang={locale}
-                aria-current={locale === current ? "page" : undefined}
-              >
-                {languageName(locale)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
-  {/* Hidden without scripts, which is when the theme cannot change. */}
-  <div class="preferences__group" role="group" aria-labelledby={`theme-${id}`} hidden data-preferences-theme>
-    <p id={`theme-${id}`} class="preferences__label">{t("theme")}</p>
-    <ul class="preferences__options" role="list">
-      {
-        themes.map(({ value, icon, label }) => (
+  {locales.length > 0 && (
+    <div class="preferences__group" role="group" aria-labelledby={`language-${id}`}>
+      <p id={`language-${id}`} class="preferences__label">
+        {t("language")}
+      </p>
+      <ul class="preferences__options" role="list">
+        {locales.map(({ locale, path }) => (
           <li>
-            <button type="button" class="preferences__option" data-theme-choice={value}>
-              <Icon name={icon} />
-              {label}
-            </button>
+            <a
+              class="preferences__option link-plain"
+              href={path}
+              hreflang={locale}
+              lang={locale}
+              aria-current={locale === current ? "page" : undefined}
+            >
+              {languageName(locale)}
+            </a>
           </li>
-        ))
-      }
+        ))}
+      </ul>
+    </div>
+  )}
+  {/* Hidden without scripts, which is when the theme cannot change. */}
+  <div
+    class="preferences__group"
+    role="group"
+    aria-labelledby={`theme-${id}`}
+    hidden
+    data-preferences-theme
+  >
+    <p id={`theme-${id}`} class="preferences__label">
+      {t("theme")}
+    </p>
+    <ul class="preferences__options" role="list">
+      {themes.map(({ value, icon, label }) => (
+        <li>
+          <button type="button" class="preferences__option" data-theme-choice={value}>
+            <Icon name={icon} />
+            {label}
+          </button>
+        </li>
+      ))}
     </ul>
   </div>
   {/* Hidden until the background runs: without it there is no motion to pause. */}
-  <div class="preferences__group" role="group" aria-labelledby={`motion-${id}`} hidden data-preferences-motion>
-    <p id={`motion-${id}`} class="preferences__label">{t("motion")}</p>
+  <div
+    class="preferences__group"
+    role="group"
+    aria-labelledby={`motion-${id}`}
+    hidden
+    data-preferences-motion
+  >
+    <p id={`motion-${id}`} class="preferences__label">
+      {t("motion")}
+    </p>
     <button
       type="button"
       class="preferences__option"
@@ -106,21 +118,28 @@ const languageName = (locale: string) =>
       renderTheme();
     }),
   );
-  document.querySelectorAll<HTMLElement>("[data-preferences-theme]").forEach((group) => (group.hidden = false));
+  document
+    .querySelectorAll<HTMLElement>("[data-preferences-theme]")
+    .forEach((group) => (group.hidden = false));
 
   const motionToggles = document.querySelectorAll<HTMLButtonElement>("[data-motion-toggle]");
   const renderMotion = (paused: boolean) =>
     motionToggles.forEach((toggle) => {
       // The label and the icon name the action the button takes.
       const label = toggle.querySelector("[data-motion-label]");
-      if (label) label.textContent = (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? "";
+      if (label)
+        label.textContent = (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? "";
       toggle.dataset.paused = String(paused);
     });
   renderMotion(isMotionPaused());
   onMotionPausedChange(renderMotion);
-  motionToggles.forEach((toggle) => toggle.addEventListener("click", () => setMotionPaused(!isMotionPaused())));
+  motionToggles.forEach((toggle) =>
+    toggle.addEventListener("click", () => setMotionPaused(!isMotionPaused())),
+  );
   onMotionAvailable(() =>
-    document.querySelectorAll<HTMLElement>("[data-preferences-motion]").forEach((group) => (group.hidden = false)),
+    document
+      .querySelectorAll<HTMLElement>("[data-preferences-motion]")
+      .forEach((group) => (group.hidden = false)),
   );
 </script>
 

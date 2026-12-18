@@ -17,12 +17,7 @@ const { items, currentPageTitle, locale, translations } = Astro.props;
 ---
 
 {/* Also the skip link target, hence the id and tabindex. */}
-<nav
-  id="navigation"
-  class="menu"
-  aria-label={t("main_navigation")}
-  tabindex="-1"
->
+<nav id="navigation" class="menu" aria-label={t("main_navigation")} tabindex="-1">
   <Logo class="menu__logo" aria-hidden="true" />
   <div class="menu__items">
     <NavList items={items} currentPageTitle={currentPageTitle} showSubList />

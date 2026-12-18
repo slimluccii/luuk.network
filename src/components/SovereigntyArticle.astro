@@ -74,62 +74,62 @@ const translations = [
 
     <EuropeMap class="sovereignty-article__map" labels role="img" aria-label={copy.mapLabel} />
 
-      <Section>
-        <SectionHeader>
-          <SectionTitle>{copy.servicesTitle}</SectionTitle>
-        </SectionHeader>
-        <SectionContent>
-          <ul class="sovereignty-article__list">
-            {
-              services.map((service) => (
-                <li class="sovereignty-article__item">
-                  <h3 class="sovereignty-article__name">
-                    <a href={service.href}>{service.name}</a>
-                  </h3>
-                  <p class="sovereignty-article__role">{service.role[locale]}</p>
-                  <dl class="sovereignty-article__facts">
-                    <dt>{copy.company}</dt>
-                    <dd>{service.company}, {service.place[locale]}</dd>
-                    <dt>{copy.runsOn}</dt>
-                    <dd>{service.runsOn[locale]}</dd>
-                  </dl>
-                </li>
-              ))
-            }
-          </ul>
-        </SectionContent>
-      </Section>
+    <Section>
+      <SectionHeader>
+        <SectionTitle>{copy.servicesTitle}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
+        <ul class="sovereignty-article__list">
+          {services.map((service) => (
+            <li class="sovereignty-article__item">
+              <h3 class="sovereignty-article__name">
+                <a href={service.href}>{service.name}</a>
+              </h3>
+              <p class="sovereignty-article__role">{service.role[locale]}</p>
+              <dl class="sovereignty-article__facts">
+                <dt>{copy.company}</dt>
+                <dd>
+                  {service.company}, {service.place[locale]}
+                </dd>
+                <dt>{copy.runsOn}</dt>
+                <dd>{service.runsOn[locale]}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </SectionContent>
+    </Section>
 
-      <Section>
-        <SectionHeader>
-          <SectionTitle>{copy.exceptionsTitle}</SectionTitle>
-        </SectionHeader>
-        <SectionContent>
-          <p class="sovereignty-article__paragraph">{copy.exceptionsIntro}</p>
-          <ul class="sovereignty-article__list">
-            {
-              exceptions.map((exception) => (
-                <li class="sovereignty-article__item">
-                  <h3 class="sovereignty-article__name">{exception.name}</h3>
-                  <p class="sovereignty-article__role">{exception.role[locale]}</p>
-                  <p class="sovereignty-article__paragraph">{exception.impact[locale]}</p>
-                </li>
-              ))
-            }
-          </ul>
-        </SectionContent>
-      </Section>
+    <Section>
+      <SectionHeader>
+        <SectionTitle>{copy.exceptionsTitle}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
+        <p class="sovereignty-article__paragraph">{copy.exceptionsIntro}</p>
+        <ul class="sovereignty-article__list">
+          {exceptions.map((exception) => (
+            <li class="sovereignty-article__item">
+              <h3 class="sovereignty-article__name">{exception.name}</h3>
+              <p class="sovereignty-article__role">{exception.role[locale]}</p>
+              <p class="sovereignty-article__paragraph">{exception.impact[locale]}</p>
+            </li>
+          ))}
+        </ul>
+      </SectionContent>
+    </Section>
 
-      <Section>
-        <SectionHeader>
-          <SectionTitle>{copy.leftOutTitle}</SectionTitle>
-        </SectionHeader>
-        <SectionContent>
-          <ul class="sovereignty-article__bullets">
-            {copy.leftOut.map((item) => <li>{item}</li>)}
-          </ul>
-        </SectionContent>
-      </Section>
+    <Section>
+      <SectionHeader>
+        <SectionTitle>{copy.leftOutTitle}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
+        <ul class="sovereignty-article__bullets">
+          {copy.leftOut.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </SectionContent>
+    </Section>
   </article>
 </Base>
 

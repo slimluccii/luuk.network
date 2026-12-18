@@ -19,33 +19,29 @@ type Props = {
 
 const { block } = Astro.props;
 
-const links = (await Promise.all(block.links.map(resolveLink))).filter((link) => link !== undefined);
+const links = (await Promise.all(block.links.map(resolveLink))).filter(
+  (link) => link !== undefined,
+);
 ---
 
 <Section>
-  {
-    block.title && (
-      <SectionHeader>
-        <SectionTitle id={sectionId(Astro.locals, block.title)}>{block.title}</SectionTitle>
-      </SectionHeader>
-    )
-  }
-  {
-    block.content && (
-      <SectionContent>
-        <StructuredText data={block.content as CdaStructuredTextValue} />
-      </SectionContent>
-    )
-  }
-  {
-    links.length > 0 && (
-      <SectionActions>
-        {links.map((link) => (
-          <Button as="a" variant="secondary" icon={link.icon} href={link.href}>
-            {link.label}
-          </Button>
-        ))}
-      </SectionActions>
-    )
-  }
+  {block.title && (
+    <SectionHeader>
+      <SectionTitle id={sectionId(Astro.locals, block.title)}>{block.title}</SectionTitle>
+    </SectionHeader>
+  )}
+  {block.content && (
+    <SectionContent>
+      <StructuredText data={block.content as CdaStructuredTextValue} />
+    </SectionContent>
+  )}
+  {links.length > 0 && (
+    <SectionActions>
+      {links.map((link) => (
+        <Button as="a" variant="secondary" icon={link.icon} href={link.href}>
+          {link.label}
+        </Button>
+      ))}
+    </SectionActions>
+  )}
 </Section>

@@ -23,22 +23,18 @@ const contactPath = block.label ? await getContactFormPath(getLocale()) : undefi
   <SectionHeader>
     <SectionTitle id={titleId}>{block.title}</SectionTitle>
   </SectionHeader>
-  {
-    block.text && (
-      <SectionContent>
-        <p class="cta__text">{block.text}</p>
-      </SectionContent>
-    )
-  }
-  {
-    contactPath && (
-      <SectionActions>
-        <Button as="a" icon="envelope" href={contactPath}>
-          {block.label}
-        </Button>
-      </SectionActions>
-    )
-  }
+  {block.text && (
+    <SectionContent>
+      <p class="cta__text">{block.text}</p>
+    </SectionContent>
+  )}
+  {contactPath && (
+    <SectionActions>
+      <Button as="a" icon="envelope" href={contactPath}>
+        {block.label}
+      </Button>
+    </SectionActions>
+  )}
 </Section>
 
 <style>

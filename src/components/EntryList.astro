@@ -25,36 +25,34 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
 
 {/* The entries as glass cards, newest first. */}
 <ul class="entry-list">
-  {
-    entries.map(({ href, title, description, meta, tags, cover }) => (
-      <li>
-        <LinkArea class:list={["entry", "glass", { "entry--cover": cover }]}>
-          <CornerArrow />
-          {cover && (
-            <div class="entry__cover">
-              <Image
-                data={cover}
-                sizes="(width > 700px) 300px, 100vw"
-                imgStyle={{ width: "100%", height: "100%", objectFit: "cover", maxWidth: "none" }}
-              />
-            </div>
-          )}
-          <div class="entry__body">
-            <hgroup class="entry__header">
-              {meta && <p class="entry__meta">{meta}</p>}
-              <Heading class="entry__title">
-                <a class="entry__link link-plain" href={href}>
-                  {title}
-                </a>
-              </Heading>
-            </hgroup>
-            {description && <p class="entry__description">{description}</p>}
-            {tags && tags.length > 0 && <TagList class="entry__tags" tags={tags} />}
+  {entries.map(({ href, title, description, meta, tags, cover }) => (
+    <li>
+      <LinkArea class:list={["entry", "glass", { "entry--cover": cover }]}>
+        <CornerArrow />
+        {cover && (
+          <div class="entry__cover">
+            <Image
+              data={cover}
+              sizes="(width > 700px) 300px, 100vw"
+              imgStyle={{ width: "100%", height: "100%", objectFit: "cover", maxWidth: "none" }}
+            />
           </div>
-        </LinkArea>
-      </li>
-    ))
-  }
+        )}
+        <div class="entry__body">
+          <hgroup class="entry__header">
+            {meta && <p class="entry__meta">{meta}</p>}
+            <Heading class="entry__title">
+              <a class="entry__link link-plain" href={href}>
+                {title}
+              </a>
+            </Heading>
+          </hgroup>
+          {description && <p class="entry__description">{description}</p>}
+          {tags && tags.length > 0 && <TagList class="entry__tags" tags={tags} />}
+        </div>
+      </LinkArea>
+    </li>
+  ))}
 </ul>
 
 <style>

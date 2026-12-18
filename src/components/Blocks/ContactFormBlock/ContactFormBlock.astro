@@ -12,7 +12,9 @@ const titleId = sectionId(Astro.locals, block.title);
 ---
 
 <section class="contact-form-block" aria-labelledby={titleId}>
-  <h2 class="contact-form-block__title" id={titleId}>{block.title}</h2>
+  <h2 class="contact-form-block__title" id={titleId}>
+    {block.title}
+  </h2>
   {block.text && <p class="contact-form-block__text">{block.text}</p>}
   <ContactForm class="contact-form-block__form" />
 </section>

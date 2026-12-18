@@ -9,7 +9,9 @@ const { tags, class: className, ...attrs } = Astro.props;
 ---
 
 <ul class:list={["tag-list", className]} {...attrs}>
-  {tags.map((tag) => <li class="tag-list__tag">{tag}</li>)}
+  {tags.map((tag) => (
+    <li class="tag-list__tag">{tag}</li>
+  ))}
 </ul>
 
 <style>

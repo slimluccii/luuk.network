@@ -17,13 +17,11 @@ const isEmpty =
     root.children.length === 0);
 ---
 
-{
-  !isEmpty && (
-    <div class="structured-text">
-      <DatocmsStructuredText {...Astro.props} />
-    </div>
-  )
-}
+{!isEmpty && (
+  <div class="structured-text">
+    <DatocmsStructuredText {...Astro.props} />
+  </div>
+)}
 
 <style>
   .structured-text > :global(*) {

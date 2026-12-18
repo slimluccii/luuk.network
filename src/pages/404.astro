@@ -25,7 +25,9 @@ const seoMetaTags: NonNullable<ComponentProps<typeof Base>["seoMetaTags"]> = [
     <div class="error-state__body">
       <p>{t("page_not_found_body")}</p>
       <p>
-        {beforeLink}<a href={`/${getLocale()}/`}>{t("homepage")}</a>{afterLink}
+        {beforeLink}
+        <a href={`/${getLocale()}/`}>{t("homepage")}</a>
+        {afterLink}
       </p>
     </div>
   </article>

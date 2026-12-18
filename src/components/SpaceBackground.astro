@@ -4,7 +4,11 @@ import { wallStylesFor } from "~/utils/wall-styles";
 const wallStyles = wallStylesFor(Astro.url.pathname);
 ---
 
-<canvas class="space-background" aria-hidden="true" data-wall-styles={wallStyles.join(" ")}></canvas>
+<canvas
+  class="space-background"
+  aria-hidden="true"
+  data-wall-styles={wallStyles.join(" ")}
+></canvas>
 {/* A few out-of-focus motes in front of the page, the nearest layer of the same scene. */}
 <canvas class="space-foreground" aria-hidden="true"></canvas>
 
@@ -38,7 +42,10 @@ const wallStyles = wallStylesFor(Astro.url.pathname);
       clearTimeout(pending);
       // On a page with the hero dial, the wall never shows behind it. The tilted drawing, not the
       // dial's square box, marks where it is.
-      pending = window.setTimeout(() => dust.setWall(panels(), document.querySelector(".hero-dial__svg")), 200);
+      pending = window.setTimeout(
+        () => dust.setWall(panels(), document.querySelector(".hero-dial__svg")),
+        200,
+      );
     }).observe(document.body);
   } else {
     canvas?.remove();
